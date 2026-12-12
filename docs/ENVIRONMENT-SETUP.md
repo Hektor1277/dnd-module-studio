@@ -1,10 +1,10 @@
 # 安装与运行环境
 
-本文说明安装 D&D Module Studio 后哪些功能可以直接使用，以及桌面 PDF 编译所需的外部组件。
+本文说明安装 D&D Module Studio 后哪些功能可以直接使用，以及在选择不同编译环境时需要注意的事项。
 
 ## 功能分层
 
-安装包包含编辑器、固定主题、项目资源处理逻辑和已验证的精简 TeX Live 2025 运行时。安装后无需用户另行安装 LaTeX 即可：
+安装包包含编辑器、固定主题、项目资源处理逻辑和已验证的精简 TeX Live 2025 运行时。普通用户安装后无需另行安装 LaTeX 即可：
 
 - 创建和编辑项目、章节、提示框、生物资料块、表格和图片；
 - 使用内容预览、PDF 预览、项目校验、撤销/重做以及本地恢复；
@@ -43,7 +43,7 @@ latexmk -v
 
 ### WebView2
 
-Windows 桌面壳使用 Microsoft Edge WebView2。NSIS 安装器采用 Tauri 默认的联网 bootstrapper 模式：安装时需要网络连接来补齐 WebView2；安装器本身不携带约 127 MB 的离线运行时。如果设备已由系统或其他应用安装 WebView2，则无需再次安装。企业离线部署应预先安装 WebView2 Runtime，或在构建发布包时选择 Tauri 的 `offlineInstaller` 模式并接受安装包体积增加。
+Windows 桌面壳使用 Microsoft Edge WebView2。安装器在检测到设备已有 WebView2 时直接使用现有组件。设备缺少 WebView2 时，安装器会联网下载微软官方 bootstrapper 并安装，因此首次安装需要网络连接。当前安装包不携带约 127 MB 的离线 WebView2 运行时。离线部署应由系统管理员预先安装 WebView2。
 
 ## 首次启动检查
 
@@ -53,11 +53,11 @@ Windows 桌面壳使用 Microsoft Edge WebView2。NSIS 安装器采用 Tauri 默
 
 检查通过只证明两个程序可启动；具体主题宏包或字体问题仍会显示在编译日志中。编译失败时打开“编译日志”，根据缺少的宏包名称在 TeX 发行版中安装对应组件，然后重新编译。
 
-## 开发环境
+## 源码开发环境
 
-只有需要从源码构建编辑器或运行完整发布回归时，才需要额外安装 Node.js、npm、Rustup、Visual Studio C++ Build Tools 和 Windows SDK。开发环境要求与普通用户运行已安装的 NSIS 包不同，详见 [README](../README.md) 的 Desktop build 小节。
+只有需要从源码构建编辑器或运行测试时，才需要 Node.js、npm、Rustup、Visual Studio C++ Build Tools 和 Windows SDK。普通用户运行已安装的 NSIS 包不需要这些开发工具。
 
 
 ## 精简运行时的 Windows 前置组件
 
-当前候选包将微软运行库交由系统提供。Windows x64 需具备 Visual C++ 2010 SP1 x64 和 v14 x64 运行库。缺少组件时，图形安装器可打开微软的官方获取页面，完成安装后可重试。离线设备可提前由系统管理员安装。参见[微软支持的运行库版本与下载入口](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist)。精简运行时共 26,793 项，移出的 26 项列于第三方清单 external-runtime-files.json。此前 26,819 项为原始候选包统计。
+精简运行时依赖 Windows x64 的 Visual C++ 2010 SP1 和 v14 运行库。它们没有打包进本应用。缺少组件时，安装器会打开微软官方获取页面，安装完成后可以重试。离线设备应由系统管理员提前安装。参见[微软支持的运行库版本与下载入口](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist)。

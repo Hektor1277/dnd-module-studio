@@ -10,6 +10,8 @@ D&D模组编辑器是面向桌面角色扮演游戏模组作者的 Windows 编�
 
 ## 本地开发
 
+本节仅面向从源码构建或运行开发测试的人员。普通用户安装 Windows 安装包时不需要安装下列开发工具。
+
 前端使用 Node.js 22 和 npm。桌面端还需要 Rust、Windows C++ 构建工具和 WebView2。PDF 编译测试需要 XeLaTeX、latexmk、Poppler，以及部分夹具使用的 Python 和 Pillow。
 
 ```powershell
@@ -37,7 +39,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-installer.ps1 
 
 ## 许可证与素材
 
-项目代码采用 [Apache License 2.0](LICENSE)。字体、运行时与其他第三方组件各自的版权和分发说明见 [NOTICE](NOTICE) 和[运行时许可证目录](third-party/runtime-licenses/README.md)。排版测试使用原创夹具。涉及个人作品和商业模组的视觉验收材料由维护者在仓库外保存。
+项目代码采用 [Apache License 2.0](LICENSE)。字体、运行时与其他第三方组件各自的版权和分发说明见 [NOTICE](NOTICE) 和[运行时许可证目录](third-party/runtime-licenses/README.md)。
 
 ## 反馈问题
 
