@@ -1,0 +1,777 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{dnd-module}[2026/09/21 Original D&D Module Studio theme]
+\RequirePackage[table]{xcolor}
+\RequirePackage{colortbl}
+\RequirePackage{fontspec}
+\RequirePackage{xeCJK}
+\RequirePackage{multicol}
+\newcounter{dndflowregion}
+\newif\ifdndregionflex
+\AtBeginDocument{%
+  \InputIfFileExists{dnd-flow-regions.cfg}{}{}%
+  \AtBeginEnvironment{multicols}{\stepcounter{dndflowregion}%
+    \ifcsname dndtightregion\arabic{dndflowregion}\endcsname\dndregionflextrue\else\dndregionflexfalse\fi}%
+  \let\dnd@originalbalance\balance@columns
+  \def\balance@columns{\typeout{DND-FLOW-BEGIN \arabic{dndflowregion}}%
+    \dnd@originalbalance\typeout{DND-FLOW-END}}}
+\RequirePackage{paracol}
+\RequirePackage{adjustbox}
+\RequirePackage[absolute,overlay]{textpos}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{graphicx}
+\RequirePackage{float}
+\RequirePackage{tabularx}
+\RequirePackage{longtable}
+\RequirePackage{array}
+\RequirePackage{booktabs}
+\RequirePackage{titlesec}
+\RequirePackage{needspace}
+\RequirePackage{enumitem}
+\RequirePackage{indentfirst}
+\RequirePackage{placeins}
+\RequirePackage{amssymb}
+\definecolor{dndwine}{HTML}{80122F}
+\definecolor{dndblue}{HTML}{1E4D78}
+\definecolor{dndbluebg}{HTML}{D0E2FA}
+\definecolor{dndgreenbg}{HTML}{BEDDD2}
+\definecolor{dndsand}{HTML}{EFCFB6}
+\definecolor{dndstatbg}{HTML}{FCF5CB}
+\definecolor{dndgold}{HTML}{B79C61}
+\definecolor{dndink}{HTML}{000000}
+\definecolor{dndcalloutink}{HTML}{404040}
+% CJK families: prefer a font installed on the host, and fall back to the
+% shared Noto Sans SC files staged as fonts/ when the machine has no Chinese
+% font at all (clean English Windows installs).
+\newcommand{\dndfontdir}{fonts/}
+\IfFontExistsTF{DengXian}
+  {% A project-local DengXian.fontspec remains authoritative. When it is
+   % absent, avoid fontspec's expensive optional-file search on every build.
+   \IfFileExists{DengXian.fontspec}
+     {\setmainfont{DengXian}\setCJKmainfont{DengXian}[AutoFakeSlant=0.2]}
+     {\setmainfont{DengXian}[IgnoreFontspecFile]%
+      \setCJKmainfont{DengXian}[IgnoreFontspecFile,AutoFakeSlant=0.2]}}
+  {\PackageWarningNoLine{dnd-module}{DengXian unavailable; trying Microsoft YaHei}\IfFontExistsTF{Microsoft YaHei}
+    {\setmainfont{Microsoft YaHei}\setCJKmainfont{Microsoft YaHei}[AutoFakeSlant=0.2]}
+    {\PackageWarningNoLine{dnd-module}{Microsoft YaHei unavailable; trying Noto CJK}\IfFontExistsTF{Noto Sans CJK SC}
+      {\setmainfont{Noto Sans CJK SC}\setCJKmainfont{Noto Sans CJK SC}[AutoFakeSlant=0.2]}
+      {\IfFontExistsTF{Noto Sans SC}
+        {\setmainfont{Noto Sans SC}\setCJKmainfont{Noto Sans SC}[AutoFakeSlant=0.2]}
+        {\IfFileExists{fonts/NotoSansSC.ttf}
+          {\setmainfont{NotoSansSC}[Path=fonts/,Extension=.ttf,AutoFakeBold=2]%
+           \setCJKmainfont{NotoSansSC}[Path=fonts/,Extension=.ttf,AutoFakeBold=2,AutoFakeSlant=0.2]}
+          {\PackageWarningNoLine{dnd-module}{No CJK font found; install a Chinese font}}}}}}
+\IfFontExistsTF{SimHei}
+  {\newCJKfontfamily{\dndheading}{SimHei}[AutoFakeBold=2,AutoFakeSlant=0.2]}
+  {\ifdefined\DNDAllowNotoHeading
+     \newCJKfontfamily{\dndheading}{NotoSansSC-Bold.ttf}[Path=fonts/,BoldFont=NotoSansSC-Bold.ttf]
+   \else
+     \PackageError{dnd-module}{DND-MISSING-SIMHEI}{Install SimHei or confirm the heading substitute in the editor.}
+   \fi}
+% English subtitle face. The reference PDF embeds Candara Light, but every
+% wine-coloured title span in it is drawn with text render mode 2 (fill+stroke,
+% 0.573pt at 20.05pt = 2.86% of the em), i.e. the light face is synthetically
+% emboldened. A bare Candara Light (earlier code) therefore renders visibly
+% thinner than the reference and than the browser preview, which uses the
+% regular Candara face. AutoFakeBold=3 reproduces the reference stroke density:
+% at 16pt the ink ratio is 0.203 vs the reference 0.200, at 14pt 0.225 vs 0.225
+% (300 dpi, same string). Fallbacks are recorded so a machine without Candara
+% still selects a documented face instead of failing the compile.
+\IfFontExistsTF{Candara Light}
+  {\newfontfamily\dndenglish{Candara Light}[AutoFakeBold=3]}
+  {\PackageWarningNoLine{dnd-module}{Candara Light unavailable; trying Candara regular}\IfFontExistsTF{Candara}
+    {\newfontfamily\dndenglish{Candara}}
+    {\PackageWarningNoLine{dnd-module}{Candara unavailable; trying Arial}\IfFontExistsTF{Arial}
+      {\newfontfamily\dndenglish{Arial}}
+      {\PackageWarningNoLine{dnd-module}{Arial unavailable; trying TeX Gyre Heros}\newfontfamily\dndenglish{TeX Gyre Heros}}}}
+\IfFontExistsTF{Times New Roman}{\newfontfamily\dndtimes{Times New Roman}}{\newfontfamily\dndtimes{Times}}
+\newcommand{\DNDTitle}[2]{{\dndheading\bfseries #1}\hspace{0.35em}{\dndenglish\bfseries #2}}
+\newcommand{\DNDTitleTimes}[2]{#1\hspace{0.35em}{\dndtimes\bfseries #2}}
+\TPHorizModule=1pt
+\TPVertModule=1pt
+\textblockorigin{0pt}{0pt}
+\TPMargin{0pt}
+\newcommand{\DNDSourceText}[2]{\begingroup\setlength{\parindent}{#1}\fontsize{8.5pt}{18pt}\selectfont\color{dndink}#2\par\endgroup}
+% Theme-owned body typography: the reference PDF uses an 18pt baseline grid.
+% ctexart defaults to a 1.3 Chinese line spread; reset it or every 18pt grid
+% becomes 23.4pt in the compiled PDF.
+\newcommand{\DNDBodySetup}{\linespread{1}\fontsize{8.5pt}{18pt}\selectfont\setlength{\parindent}{21pt}}
+\newcommand{\dndboxbody}{\linespread{1}\fontsize{8.5pt}{18pt}\selectfont}
+\AtBeginDocument{\renewcommand{\baselinestretch}{1}\selectfont}
+\addtolength{\textheight}{7pt}% hybrid components need a small page-grid tolerance
+\color{dndink}
+\setlength{\columnsep}{21pt}
+\setlength{\parindent}{21pt}
+\setlength{\parskip}{0pt}
+\setlist{nosep,leftmargin=1.5em}
+\setcounter{secnumdepth}{0}
+\pagestyle{empty}
+% ---------------------------------------------------------------------------
+% Heading hierarchy H0-H4, measured from the reference PDF
+% (docs/REFERENCE-HEADING-METRICS.md).
+%
+%   H0 module title  20.05pt/24pt  SimHei + Candara Light (synthetic bold)
+%   H1 chapter       20.05pt/24pt  SimHei + Candara Light
+%   H2 section       15.95pt/31.2pt SimHei + Candara Light
+%   H3 subsection    12.0pt/15.6pt SimHei + Times New Roman Bold, 1pt gold rule
+%   H4 paragraph     9.0pt/11.7pt  SimHei + Candara Light
+%
+% All levels are unindented by default and share the reference page's wine
+% colour (#80122F). Every level can carry a long underline; the reference uses
+% one only under H3 (1pt, #B79C61 = dndgold, gap 1.9pt, full column width).
+% Renderer contract (task-14):
+%   \DNDModuleTitle{cn}{en}                       H0, caller clears the page
+%   \DNDHeading{level}{cn}{en}                    level 0..4
+%   \DNDHeadingStyled{level}{cn}{en}{indent}{underline}{thickness}{color}{style}
+%       indent: dimension (e.g. 21pt)     underline: 0/1
+%       thickness: dimension (e.g. 1pt)   color: xcolor name (e.g. dndgold)
+%       style: solid|dashed|dotted|double|fade-right|fade-left|fade-both|none
+%   \DNDHeadingSetup{...}                         global default overrides:
+%       h0-indent..h4-indent (dimensions), h0-rule..h4-rule (0/1),
+%       rule-thickness, rule-color, rule-style, rule-gap
+% ---------------------------------------------------------------------------
+% Per-level defaults (level 0..4 -> A..E).
+\def\dnd@h@indentA{0pt}\def\dnd@h@indentB{0pt}\def\dnd@h@indentC{0pt}%
+\def\dnd@h@indentD{0pt}\def\dnd@h@indentE{0pt}%
+\def\dnd@h@ruleA{0}\def\dnd@h@ruleB{0}\def\dnd@h@ruleC{0}%
+\def\dnd@h@ruleD{1}\def\dnd@h@ruleE{0}%
+\def\dnd@h@rulethickness{1pt}
+\def\dnd@h@rulecolor{dndgold}
+\def\dnd@h@rulestyle{solid}
+\def\dnd@h@rulegap{1.9pt}
+\newcommand{\DNDHeadingSetup}[1]{%
+  \pgfkeys{/dnd/heading/.cd,#1}}
+\pgfkeys{
+  /dnd/heading/.is family,%
+  /dnd/heading/.cd,%
+  h0-indent/.code={\def\dnd@h@indentA{#1}},%
+  h1-indent/.code={\def\dnd@h@indentB{#1}},%
+  h2-indent/.code={\def\dnd@h@indentC{#1}},%
+  h3-indent/.code={\def\dnd@h@indentD{#1}},%
+  h4-indent/.code={\def\dnd@h@indentE{#1}},%
+  h0-rule/.code={\def\dnd@h@ruleA{#1}},%
+  h1-rule/.code={\def\dnd@h@ruleB{#1}},%
+  h2-rule/.code={\def\dnd@h@ruleC{#1}},%
+  h3-rule/.code={\def\dnd@h@ruleD{#1}},%
+  h4-rule/.code={\def\dnd@h@ruleE{#1}},%
+  rule-thickness/.code={\def\dnd@h@rulethickness{#1}},%
+  rule-color/.code={\def\dnd@h@rulecolor{#1}},%
+  rule-style/.code={\def\dnd@h@rulestyle{#1}},%
+  rule-gap/.code={\def\dnd@h@rulegap{#1}},%
+}
+% Activate the defaults of one level in the current group.
+\newcommand{\dnd@h@activate}[1]{%
+  \ifcase#1
+    \def\dnd@cur@indent{\dnd@h@indentA}\def\dnd@cur@ruleenabled{\dnd@h@ruleA}%
+  \or
+    \def\dnd@cur@indent{\dnd@h@indentB}\def\dnd@cur@ruleenabled{\dnd@h@ruleB}%
+  \or
+    \def\dnd@cur@indent{\dnd@h@indentC}\def\dnd@cur@ruleenabled{\dnd@h@ruleC}%
+  \or
+    \def\dnd@cur@indent{\dnd@h@indentD}\def\dnd@cur@ruleenabled{\dnd@h@ruleD}%
+  \or
+    \def\dnd@cur@indent{\dnd@h@indentE}\def\dnd@cur@ruleenabled{\dnd@h@ruleE}%
+  \fi
+  \def\dnd@cur@rulethickness{\dnd@h@rulethickness}%
+  \def\dnd@cur@rulecolor{\dnd@h@rulecolor}%
+  \def\dnd@cur@rulestyle{\dnd@h@rulestyle}%
+  \def\dnd@cur@rulegap{\dnd@h@rulegap}%
+  \def\dnd@cur@rulewidth{\linewidth}}
+% Default vertical rhythm per level (level 0..4). H0/H1 are chapter-like and
+% normally start a page, so their before-gap only matters for in-flow use.
+\newcommand{\dnd@h@before}[1]{%
+  \ifcase#1 30pt\or 24pt\or 18pt\or 12pt\or 0pt\fi}
+\newcommand{\dnd@h@after}[1]{%
+  \ifcase#1 30pt\or 24pt\or 18pt\or 12pt\or 0pt\fi}
+\newcommand{\dnd@h@keep}[1]{%
+  \ifcase#1 5\or 5\or 2\or 2\or 1\fi}
+% Long underline. Every style is drawn as a \vbox holding an \hbox, so the rule
+% is a fixed-height box in the vertical list and its distance to the title is set
+% only by \dnd@cur@rulegap (the title's descender depth is cancelled with
+% -\prevdepth, which keeps the reference's baseline-relative rule position).
+\newcommand{\dnd@rule@solid}{%
+  \vbox{\hbox to \dnd@cur@rulewidth{\color{\dnd@cur@rulecolor}%
+    \rule{\dnd@cur@rulewidth}{\dnd@cur@rulethickness}\hfil}}}
+\newcommand{\dnd@rule@dashed}{%
+  \vbox{\hbox to \dnd@cur@rulewidth{\color{\dnd@cur@rulecolor}%
+    \leaders\hbox to 6pt{\rule{4pt}{\dnd@cur@rulethickness}\hfil}\hfil}}}
+\newcommand{\dnd@rule@dotted}{%
+  \vbox{\hbox to \dnd@cur@rulewidth{\color{\dnd@cur@rulecolor}%
+    \leaders\hbox to 2.4pt{\hfil\rule{0.9pt}{\dnd@cur@rulethickness}\hfil}\hfil}}}
+\newcommand{\dnd@rule@none}{}
+% Style names are compared with \ifx against pre-defined token lists:
+% etoolbox's \ifstrequal does not expand its arguments, so it would never match
+% the style stored in \dnd@cur@rulestyle.
+\def\dnd@style@dashed{dashed}
+\def\dnd@style@dotted{dotted}
+\def\dnd@style@none{none}
+\newcommand{\dnd@drawrule}{%
+  \ifx\dnd@cur@rulestyle\dnd@style@dashed
+    \dnd@rule@dashed
+  \else\ifx\dnd@cur@rulestyle\dnd@style@dotted
+    \dnd@rule@dotted
+  \else\ifx\dnd@cur@rulestyle\dnd@style@none
+    \dnd@rule@none
+  \else
+    \dnd@rule@solid
+  \fi\fi\fi}
+\newcommand{\dnd@headingrule}{%
+  \ifnum\dnd@cur@ruleenabled=1\relax
+    \nointerlineskip
+    \vskip\dnd@cur@rulegap
+    \dnd@drawrule
+    \nointerlineskip
+  \fi}
+% Typeset one heading block as a single \vbox (settings already activated).
+% The box owns the title lines, the optional rule and their internal spacing, so
+% the vertical list around it is fully controlled by \dnd@heading@render and no
+% TeX interline glue can leak into the measured gaps.
+% #1 level, #2 Chinese, #3 English.
+\let\dnd@headinganchor\relax
+\newcommand{\DNDNextHeadingAnchor}[1]{\def\dnd@headinganchor{\raisebox{2.6em}[0pt][0pt]{#1}\global\let\dnd@headinganchor\relax}}
+\newcommand{\DNDBandAnchor}[1]{\par\vbox to 0pt{\vss\hbox{#1}\kern 9pt}\nointerlineskip}
+\newcommand{\dnd@heading@typeset}[3]{%
+  \vbox{%
+    \hsize=\linewidth
+    \leftskip=\dnd@cur@indent
+    % Titles are ragged-right: one over-long CJK/Latin word sequence must not
+    % overfull a native two-column measure (M6-2); the measured rule width stays
+    % \linewidth because the rule is a separate \hbox.
+    \rightskip=\z@ plus 1fil\relax
+    \parindent=\z@
+    \noindent\dnd@headinganchor
+    \ifcase#1
+      \dndheading\color{dndwine}\fontsize{20.05pt}{24pt}\selectfont\bfseries
+      #2\ifstrempty{#3}{}{\hspace{0.35em}{\dndenglish\bfseries #3}}%
+    \or
+      \dndheading\color{dndwine}\fontsize{20.05pt}{24pt}\selectfont\bfseries
+      #2\ifstrempty{#3}{}{\hspace{0.35em}{\dndenglish\bfseries #3}}%
+    \or
+      \dndheading\color{dndwine}\fontsize{15.95pt}{31.2pt}\selectfont\bfseries
+      #2\ifstrempty{#3}{}{\hspace{0.35em}{\dndenglish\bfseries #3}}%
+    \or
+      \dndheading\color{dndwine}\fontsize{12pt}{15.6pt}\selectfont\bfseries
+      #2\ifstrempty{#3}{}{\hspace{0.35em}{\dndtimes\bfseries #3}}%
+    \or
+      \dndheading\color{dndwine}\fontsize{9pt}{11.7pt}\selectfont\bfseries
+      #2\ifstrempty{#3}{}{\hspace{0.35em}{\dndenglish\bfseries #3}}%
+    \fi
+    \par
+    \dnd@headingrule}}
+% Native two-column aware need-space: when the requested height does not fit the
+% current column, break the *column* (continuing in the right column / next page)
+% instead of \needspace's whole-page break, which leaves both columns short.
+\newdimen\dnd@columnneed
+\newcommand{\DNDColumnNeedSpace}[1]{%
+  \par
+  \if@twocolumn
+    % Dense-flow priority: never eject a page/column from a heading room
+    % estimate. TeX's normal column breaker fills the current column; a heading
+    % that lands at the bottom simply starts the next column.
+  \else
+    \needspace{#1}%
+  \fi}
+% PDF outline: every authored heading creates a hyperref bookmark. The level
+% mapping follows the reader outline: module/chapter H0-H1 = 0, section = 1,
+% subsection = 2, sub-subsection = 3.
+\newcounter{dndbookmark}
+\providecommand{\pdfbookmark}[3][]{}
+% Only renderer-authored bookmarks enter the PDF outline; TOC entries still print
+% but hyperref's implicit addcontentsline bookmarks are suppressed.
+\let\DND@writebookmark\Hy@writebookmark
+
+\newcommand{\DNDPdfBookmark}[3][0]{\begingroup\let\Hy@writebookmark\DND@writebookmark\pdfbookmark[#1]{#2}{#3}\endgroup}
+\newcommand{\dnd@bookmark}[3]{%
+  \stepcounter{dndbookmark}%
+  \ifcase#1\pdfbookmark[0]{#2 #3}{dnd-heading-\thedndbookmark}%
+  \or\pdfbookmark[0]{#2 #3}{dnd-heading-\thedndbookmark}%
+  \or\pdfbookmark[1]{#2 #3}{dnd-heading-\thedndbookmark}%
+  \or\pdfbookmark[2]{#2 #3}{dnd-heading-\thedndbookmark}%
+  \or\pdfbookmark[3]{#2 #3}{dnd-heading-\thedndbookmark}%
+  \fi}
+% Render one heading: spacing, keep-together and the title itself. The heading
+% is one box; the gaps are explicit skips around it, and \nointerlineskip
+% removes TeX's interline glue on both sides so the measured ink gaps equal the
+% configured values.
+% #1 level, #2 Chinese, #3 English.
+\newcommand{\dnd@heading@render}[3]{%
+  \par
+  \ifdnd@headingbeforecomponent\addvspace{\dndcomponentgap}\fi
+  \ifnum#1=4\relax
+    \DNDColumnNeedSpace{\baselineskip}%
+    \dnd@heading@typeset{#1}{#2}{#3}\nobreak
+  \else
+  \addvspace{\dnd@h@before{#1}}%
+  \DNDColumnNeedSpace{\dnd@h@keep{#1}\baselineskip}%
+  \nointerlineskip
+  \dnd@heading@typeset{#1}{#2}{#3}%
+  \nointerlineskip
+  \nobreak\addvspace{\dnd@h@after{#1}\ifdndregionflex\space minus .25\baselineskip\fi}\nobreak
+  \fi
+  \ifdnd@headingaftercomponent\addvspace{\dndcomponentgap}\fi
+  \global\dnd@headingbeforecomponentfalse\global\dnd@headingaftercomponentfalse
+}
+\newcommand{\DNDModuleTitle}[2]{%
+  \dnd@h@activate{0}%
+  \dnd@heading@render{0}{#1}{#2}}
+\newcommand{\dnd@heading@dispatch}[3]{%
+  \dnd@heading@render{#1}{#2}{#3}}
+\newcommand{\DNDHeading}[3]{%
+  \dnd@h@activate{#1}%
+  \dnd@heading@dispatch{#1}{#2}{#3}}
+\newcommand{\DNDHeadingStyled}[8]{%
+  \begingroup
+  \dnd@h@activate{#1}%
+  \def\dnd@cur@indent{#4}%
+  \def\dnd@cur@ruleenabled{#5}%
+  \def\dnd@cur@rulethickness{#6pt}%
+  \def\dnd@cur@rulecolor{#7}%
+  \def\dnd@cur@rulestyle{#8}%
+  \dnd@heading@dispatch{#1}{#2}{#3}%
+  \endgroup}
+% Chapters keep the historic public interface: \section* still drives the page
+% break, the table of contents and (for official-5e) the running marks. The
+% chapter title is the H1 style.
+\titleformat{\section}[block]{\needspace{5\baselineskip}\dndheading\color{dndwine}\fontsize{20.05pt}{24pt}\selectfont\bfseries\raggedright}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0pt}{24pt}
+\newcommand{\DNDChapter}[2]{\DNDChapterWithToc{#1}{#2}{#1}}
+% TOC entries keep their printed entry but do not create a second hyperref
+% bookmark: the renderer writes the precise chapter outline level.
+\newcommand{\DND@gobblefive}[5]{}
+\newcommand{\DNDAddTocEntry}[3]{\begingroup\let\Hy@writebookmark\DND@gobblefive\addcontentsline{#1}{#2}{#3}\endgroup}
+\newcommand{\DNDChapterWithToc}[3]{\clearpage\section*{\DNDTitle{#1}{#2}}}
+\newcommand{\DNDChapterNoPage}[2]{\section*{\DNDTitle{#1}{#2}}}
+\newif\ifdnd@headingbeforecomponent
+\newif\ifdnd@headingaftercomponent
+\newlength{\dndcomponentgap}\setlength{\dndcomponentgap}{12pt}
+\newcommand{\DNDHeadingNeighbors}[2]{%
+  \ifnum#1=1\relax\dnd@headingbeforecomponenttrue\else\dnd@headingbeforecomponentfalse\fi
+  \ifnum#2=1\relax\dnd@headingaftercomponenttrue\else\dnd@headingaftercomponentfalse\fi}
+% A breakable box is drawn in parts: the first (or only) part owns the top frame
+% edge and the last (or only) part owns the bottom edge. Corner markers are
+% drawn on the edge their part really owns, so a continuation segment never
+% shows marks at a cut edge.
+\newcommand{\dnd@markertop}[1]{%
+  \ifdefstring{\tcb@split@state}{first}{#1}{\ifdefstring{\tcb@split@state}{unbroken}{#1}{}}}
+\newcommand{\dnd@markerbottom}[1]{%
+  \ifdefstring{\tcb@split@state}{last}{#1}{\ifdefstring{\tcb@split@state}{unbroken}{#1}{}}}
+\tcbset{
+  dndboxstyle/.style={enhanced,breakable,arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt,before skip=0pt,after skip=0pt},
+  dnd-marker-none/.style={overlay={}},
+  % Circle diameter, square side and triangle leg are one shared 4.2pt length;
+  % the colour is the black frame colour. Circles overhang the corner.
+  dnd-marker-circle-filled/.style={overlay={%
+    \dnd@markertop{\fill[tcbcolframe] (frame.north west) circle[radius=2.1pt];}%
+    \dnd@markertop{\fill[tcbcolframe] (frame.north east) circle[radius=2.1pt];}%
+    \dnd@markerbottom{\fill[tcbcolframe] (frame.south west) circle[radius=2.1pt];}%
+    \dnd@markerbottom{\fill[tcbcolframe] (frame.south east) circle[radius=2.1pt];}}},
+  dnd-marker-circle-outline/.style={overlay={%
+    \dnd@markertop{\draw[tcbcolframe,line width=0.7pt,fill=tcbcolback] (frame.north west) circle[radius=2.1pt];}%
+    \dnd@markertop{\draw[tcbcolframe,line width=0.7pt,fill=tcbcolback] (frame.north east) circle[radius=2.1pt];}%
+    \dnd@markerbottom{\draw[tcbcolframe,line width=0.7pt,fill=tcbcolback] (frame.south west) circle[radius=2.1pt];}%
+    \dnd@markerbottom{\draw[tcbcolframe,line width=0.7pt,fill=tcbcolback] (frame.south east) circle[radius=2.1pt];}}},
+  % ---------------------------------------------------------------------------
+  % Corner markers, written directly from the mathematical definition.
+  %
+  % Put the box in its own coordinate system with the origin at the BOTTOM-LEFT,
+  % x to the right and y up. For an m x n box and a leg length l, the four
+  % triangles are:
+  %
+  %   top-left      (0,n)   (l,n)     (0,n-l)
+  %   bottom-left   (0,0)   (l,0)     (0,l)
+  %   top-right     (m,n)   (m-l,n)   (m,n-l)
+  %   bottom-right  (m,0)   (m-l,0)   (m,l)
+  %
+  % Each path therefore reads as the definition's three vertices in order: the
+  % corner, a point one leg along the horizontal edge, and a point one leg along
+  % the vertical edge. The second leg is addressed as the corner plus or minus a
+  % y-shift, NOT as a relative step from the previous vertex.
+  %
+  %   (frame.north west)                      == (0,n)    the right angle
+  %   ++(\leg,0)                              == (l,n)    along the top edge
+  %   ([yshift=-\leg]frame.north west)        == (0,n-l)  along the left edge
+  %
+  % Writing the third vertex as `-- ++(0,-\leg)` instead would step from the
+  % SECOND vertex, landing on (l,n-l): the right angle would end up one leg to the
+  % side, leaving only one leg on a border and the other merely parallel to it.
+  % ---------------------------------------------------------------------------
+  % A square marker is the rectangle whose two outer edges lie on the frame rules,
+  % so `rectangle` is used: it takes two opposite corners and therefore cannot pick
+  % up that relative-step error. Circles deliberately overhang the corner.
+  dnd-marker-square-filled/.style={overlay={%
+    \dnd@markertop{\fill[tcbcolframe] (frame.north west) rectangle ++(4.2pt,-4.2pt);}%
+    \dnd@markertop{\fill[tcbcolframe] (frame.north east) rectangle ++(-4.2pt,-4.2pt);}%
+    \dnd@markerbottom{\fill[tcbcolframe] (frame.south west) rectangle ++(4.2pt,4.2pt);}%
+    \dnd@markerbottom{\fill[tcbcolframe] (frame.south east) rectangle ++(-4.2pt,4.2pt);}}},
+  dnd-marker-square-outline/.style={overlay={%
+    \dnd@markertop{\draw[tcbcolframe,line width=0.7pt,fill=tcbcolback] (frame.north west) rectangle ++(4.2pt,-4.2pt);}%
+    \dnd@markertop{\draw[tcbcolframe,line width=0.7pt,fill=tcbcolback] (frame.north east) rectangle ++(-4.2pt,-4.2pt);}%
+    \dnd@markerbottom{\draw[tcbcolframe,line width=0.7pt,fill=tcbcolback] (frame.south west) rectangle ++(4.2pt,4.2pt);}%
+    \dnd@markerbottom{\draw[tcbcolframe,line width=0.7pt,fill=tcbcolback] (frame.south east) rectangle ++(-4.2pt,4.2pt);}}},
+  dnd-marker-triangle-filled/.style={overlay={%
+    \dnd@markertop{\fill[tcbcolframe] (frame.north west) -- ++(4.2pt,0) -- ([yshift=-4.2pt]frame.north west) -- cycle;}%
+    \dnd@markertop{\fill[tcbcolframe] (frame.north east) -- ++(-4.2pt,0) -- ([yshift=-4.2pt]frame.north east) -- cycle;}%
+    \dnd@markerbottom{\fill[tcbcolframe] (frame.south west) -- ++(4.2pt,0) -- ([yshift=4.2pt]frame.south west) -- cycle;}%
+    \dnd@markerbottom{\fill[tcbcolframe] (frame.south east) -- ++(-4.2pt,0) -- ([yshift=4.2pt]frame.south east) -- cycle;}}},
+  dnd-marker-triangle-outline/.style={overlay={%
+    \dnd@markertop{\draw[tcbcolframe,line width=0.7pt,fill=tcbcolback] (frame.north west) -- ++(4.2pt,0) -- ([yshift=-4.2pt]frame.north west) -- cycle;}%
+    \dnd@markertop{\draw[tcbcolframe,line width=0.7pt,fill=tcbcolback] (frame.north east) -- ++(-4.2pt,0) -- ([yshift=-4.2pt]frame.north east) -- cycle;}%
+    \dnd@markerbottom{\draw[tcbcolframe,line width=0.7pt,fill=tcbcolback] (frame.south west) -- ++(4.2pt,0) -- ([yshift=4.2pt]frame.south west) -- cycle;}%
+    \dnd@markerbottom{\draw[tcbcolframe,line width=0.7pt,fill=tcbcolback] (frame.south east) -- ++(-4.2pt,0) -- ([yshift=4.2pt]frame.south east) -- cycle;}}}
+}
+% ---------------------------------------------------------------------------
+% Semantic callouts: read-aloud, DM note, important, warning and story.
+%
+% All five variants use one geometry; the background colour is the only
+% difference:
+%   * a 1pt black rule on the top and bottom frame edge, no side rules;
+%   * the same 4pt side insets and one first-line title: the editor title is
+%     the box's first line on the variant background (no coloured title band),
+%     set in the preview's 9.5/15.6 heiti title face, and omitted when empty;
+%   * the same body font and 18pt line leading;
+%   * the same corner markers in black, sized by one 4.2pt length;
+%   * the same 7.4pt skip above and below the box.
+%
+% A breakable box repeats the normal bottom and top inset on every continuation
+% segment: `pad at break*` sets the space under the text before a break and
+% above the first line after a break to the same 5.4pt body inset an unbroken
+% box has, and flexes the page if the added space would otherwise leave an
+% empty closing frame.
+% ---------------------------------------------------------------------------
+\newlength{\dndcalloutinset}\setlength{\dndcalloutinset}{5.4pt}
+\newlength{\dndcallouttitleinset}\setlength{\dndcallouttitleinset}{5.65pt}
+\newlength{\dndcalloutskip}\setlength{\dndcalloutskip}{0pt}
+% Title as the box's first line. `\nobreak` keeps the title and the body in the
+% same segment when the box breaks.
+\newcommand{\dndcallouttitle}[1]{%
+  {\dndheading\bfseries\color{dndwine}\fontsize{9.5pt}{15.6pt}\selectfont #1\par\nobreak}}
+\tcbset{
+  dndcallout/.style={
+    enhanced,breakable,frame hidden,boxrule=0pt,
+    boxsep=0pt,left=4pt,right=4pt,top=\dndcallouttitleinset,bottom=\dndcalloutinset,
+    sharp corners,parbox=false,
+    before skip=\dndcalloutskip,after skip=\dndcalloutskip,
+    colframe=dndink,
+    fontupper={\dndboxbody\color{dndcalloutink}},
+    code={\linespread{1}},
+    borderline north={1pt}{-0.5pt}{dndink},
+    borderline south={1pt}{-0.5pt}{dndink},
+    pad at break*={\dndcalloutinset}},
+  % An untitled callout has no title line, so its first body line takes the
+  % body inset and a continuation segment's top inset on both ends.
+  dndcallout-untitled/.style={top=\dndcalloutinset,pad at break*={\dndcalloutinset}}
+}
+\newtcolorbox{dndreadbox}[1][]{dndcallout,colback=dndbluebg,fontupper={\dndboxbody\color{dndcalloutink}\bfseries},#1}
+\newtcolorbox{dndnotebox}[1][]{dndcallout,colback=dndgreenbg,#1}
+\newtcolorbox{dndimportantbox}[1][]{dndcallout,colback=dndsand,#1}
+\newtcolorbox{dndwarningbox}[1][]{dndcallout,colback=dndstatbg,#1}
+\newtcolorbox{dndstorybox}[1][]{dndcallout,colback=dndbluebg,#1}
+% Every variant keeps the editor title as its first line; an empty title omits
+% the title line. The renderer's marker argument is forwarded for all five
+% variants.
+\newcommand{\DNDCallout}[4]{%
+  \ifstrempty{#2}
+    {\begin{#1}[#4,dndcallout-untitled]#3\end{#1}}
+    {\begin{#1}[#4]{\dndcallouttitle{#2}}#3\end{#1}}}
+% Placement helpers for semantic "bottom" blocks.  A column block uses
+% stretchable glue followed by a column break so the box sits at the bottom of
+% the current column and following flow continues in the next column.  A
+% The page block is used for single-column flow.  If the box is taller than the
+% available region, TeX naturally collapses the glue and lets the breakable
+% component paginate.  Full-width blocks leaving `multicols` use the explicit
+% fresh-page variant below because the multicols output routine has no reliable
+% page-total state at that boundary.
+\newcommand{\DNDBottomColumnStart}{\par\vspace*{\fill}}
+\newcommand{\DNDBottomColumnEnd}{\par\columnbreak}
+\newcommand{\DNDBottomPageStart}{\par\vspace*{\fill}}
+\newcommand{\DNDBottomPageEnd}{\par}
+% Measure at the actual column width. Reuse short boxes intact; only content
+% taller than a full page falls back to the normal breakable environment.
+\newsavebox{\dndcomponentbox}
+% Measure a bottom-page component before adding stretchable glue. If it cannot
+% fit in the remaining page, move the whole component to a fresh page first;
+% otherwise the glue would stay on the previous page and the component would
+% appear at the top of the next one.
+\newcommand{\DNDBottomPageBlock}[1]{%
+  \par\begingroup
+  \sbox{\dndcomponentbox}{\begin{minipage}{\linewidth}%
+    \tcbset{breakable/.style={breakable@false}}%
+    #1%
+  \end{minipage}}%
+  \ifdim\dimexpr\ht\dndcomponentbox+\dp\dndcomponentbox\relax>\dimexpr\textheight-2\baselineskip\relax
+    #1%
+  \else
+    \dimen@=\dimexpr\pagegoal-\pagetotal\relax
+    \ifdim\dimen@<\dimexpr\ht\dndcomponentbox+\dp\dndcomponentbox+2\baselineskip\relax
+      \clearpage
+    \fi
+    \vspace*{\fill}%
+    \noindent\usebox{\dndcomponentbox}\par
+  \fi
+  \endgroup
+}
+% A full-width bottom block is emitted at the boundary of a multicols
+% environment.  The multicols output routine can retain stale page totals at
+% that boundary, so conditional glue can land at the top of the next page.
+% Anchor this variant to a fresh page, stretch to the physical page bottom,
+% then flush it before the following flow resumes.
+\newcommand{\DNDBottomFullPageBlock}[1]{%
+  \clearpage
+  \vspace*{\fill}%
+  #1\par
+  \clearpage
+}
+% True for the five semantic callout environments the renderer passes as the
+% keep wrapper's environment key. `stat` and `image` keep their own spacing.
+\newcommand{\dnd@ifcallout}[2]{%
+  \ifstrequal{#1}{dndreadbox}{#2}{\ifstrequal{#1}{dndnotebox}{#2}{%
+  \ifstrequal{#1}{dndimportantbox}{#2}{\ifstrequal{#1}{dndwarningbox}{#2}{%
+  \ifstrequal{#1}{dndstorybox}{#2}{}}}}}}
+\newcommand{\DNDKeepIfFits}[2]{%
+  \par\begingroup
+  \sbox{\dndcomponentbox}{\begin{minipage}{\linewidth}%
+    \tcbset{breakable/.style={breakable@false}}%
+    #2%
+  \end{minipage}}%
+  % Components taller than about half a page cannot be safely measured as one
+  % unbreakable minipage: the remaining-column check below is unreliable inside
+  % multicols and a compact read-aloud box can otherwise overflow the column.
+  % Execute these directly so the breakable tcolorbox paginates normally.
+  \ifstrequal{#1}{stat}{%
+    \ifdim\dimexpr\ht\dndcomponentbox+\dp\dndcomponentbox\relax>\dimexpr\textheight-2\baselineskip\relax
+      #2%
+    \else
+      \dnd@keepmeasured{#1}{#2}%
+    \fi
+  }{\dnd@keepmeasured{#1}{#2}}%
+  \endgroup
+}
+\newcommand{\dnd@keepmeasured}[2]{%
+  \ifdim\dimexpr\ht\dndcomponentbox+\dp\dndcomponentbox\relax>\dimexpr.6\textheight\relax
+    \needspace{\dimexpr\ht\dndcomponentbox+\dp\dndcomponentbox+\baselineskip\relax}%
+    #2%
+  \else
+    % A wide image can leave a multi-column region shorter than this box.
+    % Neither column in that region can hold it; start a fresh page first.
+    \ifdim\dimexpr\ht\dndcomponentbox+\dp\dndcomponentbox\relax>\@colroom
+      \null\clearpage
+    \fi
+    % The measuring minipage makes tcolorbox drop its own before/after skip
+    % (\addvspace is a no-op inside a minipage), so the callout's outer gap is
+    % applied around the emitted copy; the direct `#2` branch above runs the
+    % box at top level, where its own skip is used instead. The leading gap
+    % precedes \needspace on purpose: \needspace contributes zero-height glue,
+    % which would otherwise stop a following callout's \addvspace from
+    % collapsing into a single gap.
+    \dnd@ifcallout{#1}{\addvspace{\dndcalloutskip}}%
+    \needspace{\dimexpr\ht\dndcomponentbox+\dp\dndcomponentbox+\baselineskip\relax}%
+    % The emitted copy is one measured box, so suppress the interline glue that
+    % would otherwise add \lineskip on top of the callout gap. Other components
+    % (stat blocks, images) keep the interline glue they always had.
+    \dnd@ifcallout{#1}{\nointerlineskip}%
+    \penalty0\noindent\usebox{\dndcomponentbox}\par
+    \dnd@ifcallout{#1}{\nointerlineskip}%
+    \dnd@ifcallout{#1}{\addvspace{\dndcalloutskip}}%
+  \fi
+}
+\newcommand{\DNDStatColumnOrFloat}[1]{%
+  \par\addvspace{12pt}%
+  \begingroup
+  \tcbset{breakable/.style={breakable@false}}%
+  \sbox{\dndcomponentbox}{\begin{minipage}{\linewidth}#1\end{minipage}}%
+  \ifdim\dimexpr\ht\dndcomponentbox+\dp\dndcomponentbox\relax>\dimexpr\textheight-2\baselineskip\relax
+    \endgroup
+    % Taller than a page: single-column stats cannot fit any column; keep one box
+    % on a page-top float rather than truncating it.
+    \begin{figure*}[t]%
+      \centering
+      \begingroup
+      \tcbset{breakable/.style={breakable@false}}%
+      \begin{minipage}{\textwidth}\raggedright #1\end{minipage}\par
+      \endgroup
+    \end{figure*}%
+  \else
+    % M11-2: keep the stat at column width (single-column layout). If it is taller
+    % than the current column room, start a fresh page and keep the whole block in
+    % one column instead of widening it to a full-width strip.
+    \ifdim\dimexpr\ht\dndcomponentbox+\dp\dndcomponentbox\relax>\dimexpr\@colroom\relax
+      \null\clearpage
+    \else
+      \ifdim\dimexpr\ht\dndcomponentbox+\dp\dndcomponentbox\relax>\dimexpr\pagegoal-\pagetotal\relax
+        \par\vfill\penalty-10000\relax
+      \fi
+    \fi
+    \nointerlineskip\noindent\usebox{\dndcomponentbox}\par
+    \endgroup
+    \addvspace{12pt}%
+  \fi}
+\newcommand{\DNDAbilityRow}[6]{\par\begingroup\dndheading\color{dndwine}\noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\mbox{#1} & \mbox{#2} & \mbox{#3}\\[-1pt]\mbox{#4} & \mbox{#5} & \mbox{#6}\end{tabularx}\par\endgroup}
+% Table structure follows the template (no rules, 9pt before/after, sand header
+% band and alternating row stripes); colours and type sizes are the reference
+% overrides. Two rules are theme-owned because the renderer only emits `X`
+% columns and bare row separators:
+%   * `\tabularxcolumn` is redefined to an `m` column, so every X cell is an
+%     m-paragraph: the row height follows the content and cell text is
+%     vertically centred. The tabularx default `p` column top-aligns short cells
+%     next to wrapped ones, which is why data rows did not line up.
+%   * header cells use `\textcolor` instead of a bare `\color` switch. Inside a
+%     colortbl p/m cell a `\color` group leaves an empty line, which inflated the
+%     header row from 18pt to 30.5pt in the previous PDF (measured at 300 dpi).
+\newcommand{\DNDTableSetup}{%
+  \dndboxbody
+  \renewcommand{\arraystretch}{1}%
+  \renewcommand{\tabularxcolumn}[1]{m{##1}}%
+  \setlength{\tabcolsep}{4pt}%
+  \setlength{\topsep}{0pt}%
+  \setlength{\partopsep}{0pt}%
+  \rowcolors{1}{dndsand}{}}
+% Optional table title, emitted by the renderer above a table that has a caption.
+% Leading space only: the table's own center/topsep supplies the caption-to-table
+% gap. The hook is a no-op until the renderer calls it.
+\newcommand{\DNDTableCaption}[1]{\par\addvspace{12pt plus 3pt minus 3pt}\noindent{\dndheading\bfseries\color{dndwine}\fontsize{9.5pt}{12pt}\selectfont #1}\par}
+\newcommand{\DNDTableHeaderStart}{}
+\newcommand{\DNDTableHeaderCell}[1]{{\bfseries\textcolor{dndink}{#1}}}
+\newcommand{\DNDTableHeaderEnd}{}
+\newcommand{\DNDTableTail}{}
+\newcommand{\DNDTableRowShade}[1]{}
+\newcommand{\DNDLongTableSetup}{\par\vspace{12pt plus 3pt minus 3pt}\dndboxbody\renewcommand{\arraystretch}{1}\setlength{\tabcolsep}{4pt}\rowcolors{1}{dndsand}{}}
+\newcommand{\DNDLongTableHeaderStart}{}
+\newcommand{\DNDLongTableHeaderCell}[1]{{\bfseries\textcolor{dndink}{#1}}}
+\newcommand{\DNDLongTableFirstHeadEnd}{\endfirsthead}
+\newcommand{\DNDLongTableHeaderEnd}{\endhead}
+\newcommand{\DNDLongTableTail}{}
+\newcommand{\DNDLongTableEnd}{\par\vspace{9pt plus 3pt minus 3pt}}
+% A row taller than the page cannot split inside longtable or tabularx.
+\newdimen\dndtablemaxrowheight
+\newcommand{\DNDTableContinuationCell}[1]{{\scriptsize\textcolor{dndink}{#1（续）}}}
+% Semantic divider. `#1` colour, `#2` weight, `#3` style.
+%
+% The fade variants draw 40 abutting segments of decreasing opacity, because a TikZ
+% `shade` cannot fade to transparent. Two things matter for this to render at all:
+%   * the opacity must reach the key parser as a value, so it is computed with
+%     `\pgfmathsetmacro`; `opacity=\pgfmathresult` is silently ignored and yields a
+%     fully solid rule.
+%   * the expression has to be written inline inside the loop, because
+%     `\pgfmathsetmacro` expands its argument immediately and would otherwise
+%     capture the loop variable before `\foreach` assigns it.
+\newcommand{\DNDDivider}[3]{%
+  \par\noindent\begingroup
+  \pgfmathsetlengthmacro{\dnddividerwidth}{\linewidth}%
+  \def\dnddividercolor{#1}%
+  \ifstrequal{#3}{solid}{%
+    \textcolor{\dnddividercolor}{\rule{\linewidth}{#2}}%
+  }{%
+    \begin{tikzpicture}[x=1pt,y=1pt,baseline=0pt]%
+      \pgfmathsetmacro{\dndseglen}{\dnddividerwidth/40}%
+      \ifstrequal{#3}{fade-right}{%
+        \foreach \dndi in {0,...,39}{\pgfmathsetmacro{\dndopacity}{0.06+0.94*(\dndi+1)/40}\fill[\dnddividercolor,opacity=\dndopacity] (\dndi*\dndseglen,0) rectangle ++(\dndseglen+0.08,#2);}%
+      }{%
+        \ifstrequal{#3}{fade-left}{%
+          \foreach \dndi in {0,...,39}{\pgfmathsetmacro{\dndopacity}{0.06+0.94*(40-\dndi)/40}\fill[\dnddividercolor,opacity=\dndopacity] (\dndi*\dndseglen,0) rectangle ++(\dndseglen+0.08,#2);}%
+        }{%
+          \ifstrequal{#3}{fade-both}{%
+            % Solid through the middle, fading towards both ends.
+            \foreach \dndi in {0,...,39}{\pgfmathsetmacro{\dndopacity}{0.06+0.94*min(1,4*min(\dndi/39,1-\dndi/39))}\fill[\dnddividercolor,opacity=\dndopacity] (\dndi*\dndseglen,0) rectangle ++(\dndseglen+0.08,#2);}%
+          }{%
+            % Unknown style: fall back to a solid rule rather than drawing nothing.
+            \textcolor{\dnddividercolor}{\rule{\linewidth}{#2}}%
+          }%
+        }%
+      }%
+    \end{tikzpicture}%
+  }%
+  \endgroup\par
+}
+% Creature-local typography and separators; the surrounding flow owns placement.
+\newcommand{\dndstatbody}{\linespread{1}\fontsize{8.5bp}{18bp}\selectfont}
+\newcommand{\DNDStatRule}{\par\begingroup\setlength{\parskip}{0pt}%
+  \vskip 5bp\nointerlineskip{\color{dndwine}\hrule height 1.2bp}%
+  \vskip 5bp\nointerlineskip\endgroup}
+\newcommand{\DNDStatAbilitiesBegin}{\DNDStatRule}
+\newcommand{\DNDStatPassiveBegin}{\DNDStatRule}
+\newcommand{\DNDStatTraitBegin}{\DNDStatRule}
+\newcommand{\DNDStatActionBegin}{\par\vspace{10bp}\noindent{\dndheading\bfseries\fontsize{9bp}{18bp}\selectfont\color{dndwine}动作}\par\vspace{3bp}{\color{dndgold}\hrule height 1.2bp}\par\vspace{5bp}}
+\newcommand{\DNDStatBegin}[2]{\begin{tcolorbox}[enhanced,breakable,frame hidden,boxrule=0pt,parbox=false,
+  before skip=0pt,after skip=0pt,
+  % A stat block that continues in the next column/page restarts flush against
+  % the column edge with tcolorbox's defaults. `pad after break` is documented
+  % as unsafe for partial boxes that start with a title: it inserts the space
+  % between the title band and the body instead of above the title (measured in
+  % build/flow-stress). `enlarge top at break by` grows the continuation's
+  % bounding box, so the tan background and the title band both start 9pt below
+  % the column edge while the title-to-body spacing stays untouched.
+  enlarge top at break by=9pt,
+  boxsep=2pt,toptitle=8pt,top=0pt,left=2pt,right=2pt,bottom=7pt,sharp corners,
+  borderline north={3pt}{0pt}{dndwine},
+  borderline north={2pt}{0.5pt}{dndgold},
+  borderline south={3pt}{0pt}{dndwine},
+  borderline south={2pt}{0.5pt}{dndgold},
+  colback=dndstatbg,colbacktitle=dndstatbg,coltitle=dndwine,colupper=dndink,extras broken={colupper=dndink},
+  fonttitle=\dndheading\color{dndwine}\fontsize{14.05bp}{17bp}\selectfont\bfseries,
+  fontupper=\dndstatbody\color{dndink},
+  title={{\leftskip=0pt \rightskip=0pt plus 1fil\relax #1\hspace{0.3em}{\dndenglish #2}}},
+  title after break={{\leftskip=0pt \rightskip=0pt plus 1fil\relax #1\hspace{0.3em}{\dndenglish #2}\hspace{0.3em}{\small\mdseries（续）}}}]%
+  \begingroup\color{dndink}\dndstatbody\setlength{\parindent}{0pt}}
+\newcommand{\DNDStatActionsBegin}{\endgroup\DNDStatRule\begingroup\color{dndink}\dndstatbody}
+
+% Full-width stat layout for native two-column strips: the tcolorbox title and
+% creature type span the strip, then the body splits into a left column
+% (fields/abilities) and a right column (actions). One box, one strip page slot.
+
+% Column image without a float page: measure the image box and start a fresh page
+% only when the current column cannot hold it. The following body text continues
+% after the measured box, so a short image never becomes an image-only page.
+\newcommand{\DNDColumnImage}[1]{%
+  \par\addvspace{12pt}%
+  \begingroup
+  \sbox{\dndcomponentbox}{\begin{minipage}{\linewidth}#1\end{minipage}}%
+  \ifdim\dimexpr\ht\dndcomponentbox+\dp\dndcomponentbox\relax>\dimexpr\@colroom\relax
+    % Taller than a whole column: start a fresh page for it.
+    \null\clearpage
+  \else
+    \ifdim\dimexpr\ht\dndcomponentbox+\dp\dndcomponentbox\relax>\dimexpr\pagegoal-\pagetotal\relax
+      % Dense flow: move to the next column with a column break instead of ending
+      % the page and leaving a large bottom gap.
+      \par\vfill\penalty-10000\relax
+    \fi
+  \fi
+  \nointerlineskip\noindent\usebox{\dndcomponentbox}\par
+  \endgroup
+  \addvspace{12pt}}
+% Planned-backend full-width image. The strip is synchronous with the surrounding
+% structural flow, so both columns restart below the image at the same baseline.
+% The content may be slightly wider than the text measure for the enlarged
+% non-bleed preset, while remaining centered inside the page.
+\newcommand{\DNDWideImage}[1]{%
+  \par\begin{strip}\centering\noindent #1\par\end{strip}\par}
+\newcommand{\DNDStatSplitColumns}[2]{%
+  \begingroup
+  % Reference split stat: compact stat body leading so a text-heavy stat like
+  % Runara's occupies about half a page inside a full-width strip.
+  \renewcommand{\dndboxbody}{\linespread{1}\fontsize{7.6pt}{10.0pt}\selectfont}%
+  \fontsize{7.6pt}{10.0pt}\selectfont
+  \par\noindent
+  \begin{minipage}[t]{0.47\linewidth}\raggedright #1\end{minipage}%
+  \hfill
+  \begin{minipage}[t]{0.49\linewidth}\raggedright #2\end{minipage}\par
+  \endgroup}
+% A split stat has unbreakable minipages. Measure that exact box before using a
+% strip or float; oversized content must enter normal breakable page flow.
+\newcommand{\DNDStatWideMeasured}[3]{%
+  \begingroup
+  \sbox{\dndcomponentbox}{\begin{minipage}{\textwidth}%
+    \tcbset{breakable/.style={breakable@false}}#1\end{minipage}}%
+  \ifdim\dimexpr\ht\dndcomponentbox+\dp\dndcomponentbox\relax>\dimexpr\textheight-2\baselineskip\relax
+    \typeout{DND-STAT-WIDE long}%
+    \endgroup #3%
+  \else
+    \typeout{DND-STAT-WIDE short}%
+    \endgroup #2%
+  \fi}
+\newcommand{\DNDStatEnd}{\endgroup\end{tcolorbox}}
+\newcommand{\DNDCreatureType}[1]{\par\vspace{4bp}{{\color{dndink}\IfFontExistsTF{SimSun}{\fontspec{SimSun}[AutoFakeSlant=0.2]\CJKfontspec{SimSun}[AutoFakeSlant=0.2]}{}\textit{#1}}\par}\DNDStatRule}
+\newcommand{\DNDStatUnlabelled}[1]{\leavevmode{\dndheading\color{dndwine}#1}\par}
+\newcommand{\DNDStatField}[2]{\leavevmode{\dndheading\color{dndwine}\textbf{#1：} #2}\par}
+\newcommand{\DNDStatInlineField}[2]{\leavevmode{\dndheading\color{dndwine}\textbf{#1：} #2}}
+\newcommand{\DNDStatSection}[1]{\par\noindent{\dndheading\bfseries\fontsize{9bp}{18bp}\selectfont\color{dndwine}#1}\par}
+\newcommand{\DNDStatAction}[2]{\par\noindent{\dndstatbody\color{dndink}{\dndheading\textbf{#1.}} #2}\par}
+

@@ -1,0 +1,9 @@
+@page { size: A4; margin: 20mm; }
+html { font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif; font-size: 11pt; line-height: 1.7; }
+body { margin:0; columns: 2; column-gap: 8mm; column-fill: auto; }
+h1 { column-span: all; font-size: 18pt; margin: 0 0 4mm; }
+p { margin: 0 0 3mm; text-indent: 2em; }
+.fill { height: 230mm; }
+.break-empty { break-before: page; }
+.break-1px { break-before: page; height: 1px; }
+.break-h1 { break-before: page; }

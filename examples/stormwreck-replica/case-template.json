@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "stormwreck-isle-local-replica",
+  "title": "风骸岛之龙",
+  "subtitle": "Dragons of Stormwreck Isle",
+  "settings": { "pageSize": "A4", "language": "zh-CN", "twoColumn": true, "theme": "storm-isle", "headingNumbering": false },
+  "chapters": [
+    { "id": "chapter-1", "title": "第一章：巨龙休息处", "english": "Dragon's Rest", "blocks": [
+      { "id": "chapter-1-title", "type": "heading", "level": 1, "text": "巨龙休息处", "english": "Dragon's Rest" },
+      { "id": "chapter-1-intro", "type": "paragraph", "text": "将本地参考 PDF 第 5 页的正文导入此处，保持段落顺序和分页锚点。" },
+      { "id": "chapter-1-read-aloud", "type": "callout", "variant": "readAloud", "title": "朗读文本", "text": "将本地参考 PDF 中对应的朗读材料导入此处。", "span": "column", "placement": "here" },
+      { "id": "chapter-1-location", "type": "heading", "level": 2, "text": "溺水的水手", "english": "Drowned Sailors" }
+    ] },
+    { "id": "chapter-4", "title": "第四章：崖顶天文台", "english": "Clifftop Observatory", "blocks": [
+      { "id": "chapter-4-title", "type": "heading", "level": 1, "text": "天文台地点", "english": "Observatory Locations" },
+      { "id": "chapter-4-location", "type": "heading", "level": 2, "text": "D1. 鸟瞰台", "english": "Overlook" },
+      { "id": "chapter-4-table", "type": "table", "headers": ["名字", "颜色"], "rows": [["阿斯特拉加", "青铜"], ["科里萨瓦", "金"], ["埃登米尔", "蓝"], ["沙鲁斯", "红"], ["图拉德尔", "黄铜"]], "span": "column" }
+    ] }
+  ],
+  "assets": [],
+  "updatedAt": "2026-09-22T00:00:00.000Z"
+}

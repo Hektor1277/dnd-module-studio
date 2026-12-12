@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "starter-adventure",
+  "title": "风暴湾的余烬",
+  "subtitle": "Stormbay Embers",
+  "settings": { "pageSize": "A4", "language": "zh-CN", "twoColumn": true, "theme": "storm-isle" },
+  "chapters": ["chapters/001-introduction.json"],
+  "assets": [],
+  "updatedAt": "2026-09-21T00:00:00.000Z"
+}

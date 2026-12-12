@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Paged feature probe —— 页框/运行页眉/页码/注脚</title>
+<link rel="stylesheet" href="probe.css">
+</head>
+<body>
+
+<h1>第一章 特性探针</h1>
+
+<p class="note">本页测试：页眉四角 TL / TC-FIRST / 运行标题、页脚 BL / P1/3 / BR，以及中文注脚一。
+<span class="fn">注脚一：本行应出现在第 1 页底部注脚区。</span></p>
+
+<div class="pb"></div>
+
+<h2 id="sec2">第二章 运行标题更新</h2>
+
+<p class="note">本页测试：<code>string-set</code> 运行标题是否更新为「第二章 运行标题更新」，页码是否为 P2/3，以及中文注脚二。
+<span class="fn">注脚二：本行应出现在第 2 页底部注脚区。</span></p>
+
+<div class="pb"></div>
+
+<h2>第三章 最后一页</h2>
+
+<p class="note">本页测试：页码 P3/3、运行标题「第三章 最后一页」，以及无注脚页的页脚位置。</p>
+
+</body>
+</html>

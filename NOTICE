@@ -1,0 +1,22 @@
+D&D Module Studio
+
+The source code is distributed under Apache-2.0. The included original
+theme and documentation are project-authored materials. User-provided
+images and third-party assets remain the property of their respective owners.
+
+Additional notices for the source distribution
+
+Noto fonts and static instances: SIL Open Font License 1.1.
+Copyright, source and modification information: themes/fonts/README.md and
+the two OFL texts alongside the fonts.
+
+Solbera community fonts: Creative Commons Attribution-ShareAlike 4.0.
+Credits, upstream source and filename changes are recorded in
+themes/official-5e/fonts/README.md; the full terms accompany those files.
+
+Third-party source and data included under third-party/runtime-licenses
+retain their original notices. The Garuda and Norasi fontinst programs
+are distributed as source under GPL-2.0-or-later; the GPL version 2 text
+is included in third-party/runtime-licenses/licenses/GPL-2.0.txt.
+Adobe glyphlist.txt uses Apache-2.0; the Chinese pinyin patterns carry
+Werner Lemberg's MIT notice. Refer to each file for its terms.

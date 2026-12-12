@@ -1,0 +1,12 @@
+# 本地工具链与生成物：不入库；按 README「前置条件 / 一键复现」重建。
+#
+# - .wp62/          仅用于把 Noto Sans SC OTF 转 TTF 的一次性 Python 环境（otf2ttf）
+# - tools/          Typst 单二进制（50 MB，--backend=typst 用；可选）
+# - fixture/fonts/  下载/转换得到的 CJK 字体（36 MB，OFL）
+# - out/            渲染产物：PDF、页图、预览截图、量测结果（render.mjs / measure.mjs 重建）
+#                   例外：out/evidence-pagebreak/ 是纯 HTML/CSS 最小复现，随源码入库（见 README）
+.wp62/
+tools/
+fixture/fonts/
+out/*
+!out/evidence-pagebreak/

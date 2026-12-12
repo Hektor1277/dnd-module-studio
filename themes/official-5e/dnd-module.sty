@@ -1,0 +1,673 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{dnd-module}[2026/10/25 Official 5e book theme]
+% Official 5e book look: parchment page, Bookman body text, titlered small-caps
+% headings, tan read-aloud boxes with red side rules and corner dots, and
+% stat blocks with orange ribbons. Geometry values are taken from
+% rpgtex/DND-5e-LaTeX-Template (lib/dndcolors.sty, lib/dndreadaloud.sty,
+% lib/dndsidebar.sty, lib/dndcomment.sty, lib/dndmonster.sty, lib/dndtable.sty).
+\RequirePackage[table]{xcolor}
+\RequirePackage{colortbl}
+\RequirePackage{fontspec}
+\RequirePackage{xeCJK}
+\RequirePackage{multicol}
+\RequirePackage{paracol}
+\RequirePackage{adjustbox}
+\RequirePackage[absolute,overlay]{textpos}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{graphicx}
+\RequirePackage{float}
+\RequirePackage{tabularx}
+\RequirePackage{longtable}
+\RequirePackage{array}
+\RequirePackage{booktabs}
+\RequirePackage{titlesec}
+\RequirePackage{needspace}
+\RequirePackage{enumitem}
+\RequirePackage{indentfirst}
+\RequirePackage{placeins}
+\RequirePackage{amssymb}
+\RequirePackage{tikz}
+\RequirePackage{fancyhdr}
+\RequirePackage{etoolbox}
+% Two product layouts for the official theme. The renderer writes
+% \DNDOfficialScale before loading this package; adapted is the product default,
+% strict keeps the rpgtex template's absolute Letter/10pt rules for comparison.
+\providecommand{\DNDOfficialScale}{adapted}
+\ifdefstring{\DNDOfficialScale}{strict}{%
+  \newcommand{\dndchapfontsize}{24.88pt}\newcommand{\dndchapbaselineskip}{27pt}%
+  \newcommand{\dndhonefontsize}{20.74pt}\newcommand{\dndhonebaselineskip}{22.5pt}%
+  \newcommand{\dndhtwofontsize}{14.4pt}\newcommand{\dndhtwobaselineskip}{16.2pt}%
+  \newcommand{\dndhthreefontsize}{12pt}\newcommand{\dndhthreebaselineskip}{12.6pt}%
+  \newcommand{\dndstattitlesize}{17.28pt}\newcommand{\dndstattitlebaselineskip}{20.7pt}%
+  \newcommand{\dndbodyindent}{10pt}%
+}{%
+  \newcommand{\dndchapfontsize}{21.15pt}\newcommand{\dndchapbaselineskip}{22.95pt}%
+  \newcommand{\dndhonefontsize}{17.63pt}\newcommand{\dndhonebaselineskip}{19.13pt}%
+  \newcommand{\dndhtwofontsize}{12.24pt}\newcommand{\dndhtwobaselineskip}{13.77pt}%
+  \newcommand{\dndhthreefontsize}{10.2pt}\newcommand{\dndhthreebaselineskip}{10.71pt}%
+  \newcommand{\dndstattitlesize}{14.69pt}\newcommand{\dndstattitlebaselineskip}{17.6pt}%
+  \newcommand{\dndbodyindent}{8.5pt}%
+}
+\RequirePackage{geometry}
+
+% ---------------------------------------------------------------------------
+% Palette sampled from the official books (rpgtex/lib/dndcolors.sty).
+% The token names stay the same as the reference theme because the renderer
+% addresses them directly (\color{dndwine}, \rowcolor{dndsand}, ...).
+% ---------------------------------------------------------------------------
+\definecolor{dndwine}{HTML}{58180D}      % titlered: titles and stat-block ink
+\definecolor{dndblue}{HTML}{9C2B1B}      % rulered: stat-block section rules
+\definecolor{dndbluebg}{HTML}{F7F2E5}    % bgtan: read-aloud background
+\definecolor{dndgreenbg}{HTML}{E0E5C1}   % PhbLightGreen: sidebar background
+\definecolor{dndsand}{HTML}{E0E5C1}      % table stripe (renderer uses dndsand)
+\definecolor{dndstatbg}{HTML}{FDF1DC}    % stat block background
+\definecolor{dndgold}{HTML}{C9AD6A}      % titlegold: rules and frames
+\definecolor{dndink}{HTML}{000000}
+\definecolor{dndcalloutink}{HTML}{1A1A1A}
+\definecolor{dndmuted}{HTML}{7E7E7E}
+\definecolor{dndpage}{HTML}{F2E8D4}      % template page scan mean (no artwork)
+\definecolor{pagegold}{HTML}{B89A67}     % page-number / footer gold
+\definecolor{dndstatribbon}{HTML}{E69A28}
+\definecolor{dndtablerule}{HTML}{58180D}
+\definecolor{dndphbtan}{HTML}{E5D5AC}
+\definecolor{dndcoral}{HTML}{F3D7C1}
+\definecolor{dndslategray}{HTML}{DBE4E4}
+\definecolor{dndmauve}{HTML}{DCCCC5}
+
+% ---------------------------------------------------------------------------
+% Fonts. Three-level fallback, in order of fidelity:
+%   1. an installed original (Bookmania / Mrs Eaves / Modesto / FF Scala Sans),
+%   2. the bundled CC-BY-SA-4.0 clones under fonts/ (staged beside this file),
+%   3. a free system/TeX Live Bookman family.
+% `fonts/` is resolved relative to the LaTeX working directory; the desktop
+% build and the preview fixtures copy the bundled files next to this style file.
+\newcommand{\dndfontdir}{fonts/}
+% The template is typeset with URW Bookman (body/display) and Gillius ADF
+% (sans). Those Type1 faces fall back to Latin Modern under XeLaTeX, so the
+% TeX Live OpenType equivalents come first, then the bundled official-book
+% clones, then system faces.
+\IfFontExistsTF{TeX Gyre Bonum}
+  {\setmainfont{TeX Gyre Bonum}%
+   \newfontfamily\dndbodyfont{TeX Gyre Bonum}}
+  {\IfFileExists{fonts/Bookinsanity.otf}
+    {\setmainfont{Bookinsanity}[Path=fonts/,Extension=.otf,UprightFont=*,BoldFont=BookinsanityBold,ItalicFont=BookinsanityItalic,BoldItalicFont=BookinsanityBoldItalic]%
+     \newfontfamily\dndbodyfont{Bookinsanity}[Path=fonts/,Extension=.otf,UprightFont=*,BoldFont=BookinsanityBold,ItalicFont=BookinsanityItalic,BoldItalicFont=BookinsanityBoldItalic]}
+    {\IfFontExistsTF{Bookman Old Style}
+      {\setmainfont{Bookman Old Style}[BoldFont=Bookman Old Style Bold,ItalicFont=Bookman Old Style Italic,BoldItalicFont=Bookman Old Style Bold Italic]%
+       \newfontfamily\dndbodyfont{Bookman Old Style}}
+      {\setmainfont{Georgia}\newfontfamily\dndbodyfont{Georgia}}}}
+\IfFontExistsTF{TeX Gyre Bonum}
+  {\newfontfamily\dndheadinglatin{TeX Gyre Bonum}[Letters=SmallCaps]%
+   \newfontfamily\dndchapterlatin{TeX Gyre Bonum}[Letters=SmallCaps]}
+  {\IfFontExistsTF{Mrs Eaves Small Caps}
+    {\newfontfamily\dndheadinglatin{Mrs Eaves Small Caps}\newfontfamily\dndchapterlatin{Mrs Eaves Small Caps}}
+    {\IfFileExists{fonts/MrEavesSmallCaps.otf}
+      {\newfontfamily\dndheadinglatin{MrEavesSmallCaps}[Path=fonts/,Extension=.otf]%
+       \newfontfamily\dndchapterlatin{MrEavesSmallCaps}[Path=fonts/,Extension=.otf]}
+      {\newfontfamily\dndheadinglatin{Bookman Old Style}\newfontfamily\dndchapterlatin{Bookman Old Style}}}}
+\IfFontExistsTF{Gillius ADF}
+  {\newfontfamily\dndsans{Gillius ADF}}
+  {\IfFileExists{fonts/ScalySans.otf}
+    {\newfontfamily\dndsans{ScalySans}[Path=fonts/,Extension=.otf,BoldFont=ScalySansBold,ItalicFont=ScalySansItalic,BoldItalicFont=ScalySansBoldItalic]}
+    {\IfFontExistsTF{Candara}{\newfontfamily\dndsans{Candara}}{\newfontfamily\dndsans{Arial}}}}
+\IfFontExistsTF{SimSun}
+  {\setCJKmainfont{SimSun}[AutoFakeSlant=0.2]%
+   \newCJKfontfamily[AutoFakeBold=2,AutoFakeSlant=0.2]{\dndbodycjk}{SimSun}%
+   \newCJKfontfamily[AutoFakeBold=2,AutoFakeSlant=0.2]{\dndheadingcjk}{SimSun}}
+  {\IfFontExistsTF{Noto Serif CJK SC}
+    {\setCJKmainfont{Noto Serif CJK SC}[AutoFakeSlant=0.2]%
+     \newCJKfontfamily[AutoFakeSlant=0.2]{\dndbodycjk}{Noto Serif CJK SC}%
+     \newCJKfontfamily[AutoFakeSlant=0.2]{\dndheadingcjk}{Noto Serif CJK SC}}
+    {\IfFileExists{fonts/NotoSerifSC.ttf}
+      {\setCJKmainfont{NotoSerifSC}[Path=fonts/,Extension=.ttf,AutoFakeBold=2,AutoFakeSlant=0.2]%
+       \newCJKfontfamily[Path=fonts/,Extension=.ttf,AutoFakeBold=2,AutoFakeSlant=0.2]{\dndbodycjk}{NotoSerifSC}%
+       \newCJKfontfamily[Path=fonts/,Extension=.ttf,AutoFakeBold=2,AutoFakeSlant=0.2]{\dndheadingcjk}{NotoSerifSC}}
+      {\setCJKmainfont{Microsoft YaHei}[AutoFakeSlant=0.2]%
+       \newCJKfontfamily[AutoFakeSlant=0.2]{\dndbodycjk}{Microsoft YaHei}%
+       \newCJKfontfamily[AutoFakeSlant=0.2]{\dndheadingcjk}{Microsoft YaHei}}}}
+\newcommand{\dndheading}{\dndheadinglatin\dndheadingcjk}
+\newcommand{\dndchapterhead}{\dndchapterlatin\dndheadingcjk}
+\IfFontExistsTF{Microsoft YaHei}
+  {\newCJKfontfamily[AutoFakeSlant=0.2]{\dndsanscjk}{Microsoft YaHei}}
+  {\IfFontExistsTF{SimHei}
+    {\newCJKfontfamily[AutoFakeSlant=0.2]{\dndsanscjk}{SimHei}}
+    {\IfFileExists{fonts/NotoSansSC.ttf}
+      {\newCJKfontfamily[Path=fonts/,Extension=.ttf,AutoFakeBold=2,AutoFakeSlant=0.2]{\dndsanscjk}{NotoSansSC}}
+      {\newCJKfontfamily[AutoFakeSlant=0.2]{\dndsanscjk}{SimHei}}}}
+\newcommand{\dndboxbody}{\dndsans\dndsanscjk\small}
+\IfFileExists{fonts/ScalySansCaps.otf}
+  {\newfontfamily\dndsanscaps{ScalySansCaps}[Path=fonts/,Extension=.otf]}
+  {\let\dndsanscaps\dndsans}
+\newcommand{\dndboxtitle}{\dndsanscaps\dndsanscjk\bfseries}
+\newcommand{\dndenglish}{\dndheadinglatin\mdseries}
+\newcommand{\dndtimes}{\dndheadinglatin\bfseries}
+\newcommand{\dndstattitle}{\dndheading\bfseries}
+
+\newcommand{\DNDTitle}[2]{{\dndheading\bfseries #1}\hspace{0.35em}{\dndenglish\bfseries #2}}
+\newcommand{\DNDTitleTimes}[2]{#1\hspace{0.35em}{\dndtimes #2}}
+\TPHorizModule=1pt
+\TPVertModule=1pt
+\textblockorigin{0pt}{0pt}
+\TPMargin{0pt}
+\newcommand{\DNDSourceText}[2]{\begingroup\setlength{\parindent}{#1}\fontsize{8.5pt}{18pt}\selectfont\color{dndink}#2\par\endgroup}
+% Theme-owned body typography: strict keeps the template's 10pt class with 12pt
+% leading; adapted uses the product's A4/8.5pt grid. ctexart defaults to a 1.3
+% Chinese line spread, so reset it before setting the body grid.
+\ifdefstring{\DNDOfficialScale}{strict}
+  {\newcommand{\DNDBodySetup}{\linespread{1}\fontsize{10pt}{12pt}\selectfont\setlength{\parindent}{\dndbodyindent}\setlength{\parskip}{0pt}}}
+  {\newcommand{\DNDBodySetup}{\linespread{1}\fontsize{8.5pt}{12pt}\selectfont\setlength{\parindent}{\dndbodyindent}\setlength{\parskip}{0pt}}}
+\color{dndink}
+\ifdefstring{\DNDOfficialScale}{strict}
+  {\geometry{left=.75in,right=.75in,top=.46in,bottom=.8in,footskip=.32in,columnsep=.33in}}
+  {\geometry{left=54pt,right=54pt,top=54pt,bottom=54pt,footskip=24pt,columnsep=.33in}}
+\setlength{\columnsep}{.33in}
+\setlength{\parindent}{\dndbodyindent}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{0pt}
+\setlist{nosep,leftmargin=1.5em}
+\setcounter{secnumdepth}{0}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyfoot[L]{\dndbodyfont\scriptsize\textcolor{pagegold}{\leftmark}}
+\fancyfoot[R]{\dndbodyfont\scriptsize\textcolor{pagegold}{\thepage}}
+\AtBeginDocument{\renewcommand{\baselinestretch}{1}\selectfont\pagecolor{dndpage}\thispagestyle{empty}}
+
+% ---------------------------------------------------------------------------
+% Heading hierarchy H0-H4. The official book template has five heading sizes
+% (rpgtex dndsections.sty); the renderer calls the same contract as the storm
+% theme:
+%   \DNDModuleTitle{cn}{en}                       H0, caller clears the page
+%   \DNDHeading{level}{cn}{en}                    level 0..4
+%   \DNDHeadingStyled{level}{cn}{en}{indent}{underline}{thickness}{color}{style}
+%       indent: dimension (e.g. 14.17pt)  underline: 0/1
+%       thickness: dimension (e.g. 1.00 → 1.00pt)
+%       color: xcolor name (dndwine|dndgold|dndblue|dndink|dndsand)
+%       style: solid|dashed|dotted|double|none
+%   \DNDHeadingSetup{...}                         global default overrides
+%   H0/H1 = chapter style, H2/H3/H4 = the template's section/subsection/
+%   paragraph styles; H3 carries the template's gold rule by default.
+% ---------------------------------------------------------------------------
+\def\dnd@h@indentA{0pt}\def\dnd@h@indentB{0pt}\def\dnd@h@indentC{0pt}%
+\def\dnd@h@indentD{0pt}\def\dnd@h@indentE{0pt}%
+\def\dnd@h@ruleA{0}\def\dnd@h@ruleB{0}\def\dnd@h@ruleC{0}%
+\def\dnd@h@ruleD{1}\def\dnd@h@ruleE{0}%
+\def\dnd@h@rulethickness{1pt}
+\def\dnd@h@rulecolor{dndgold}
+\def\dnd@h@rulestyle{solid}
+\def\dnd@h@rulegap{1.9pt}
+\newcommand{\DNDHeadingSetup}[1]{%
+  \pgfkeys{/dnd/heading/.cd,#1}}
+\pgfkeys{
+  /dnd/heading/.is family,%
+  /dnd/heading/.cd,%
+  h0-indent/.code={\def\dnd@h@indentA{#1}},%
+  h1-indent/.code={\def\dnd@h@indentB{#1}},%
+  h2-indent/.code={\def\dnd@h@indentC{#1}},%
+  h3-indent/.code={\def\dnd@h@indentD{#1}},%
+  h4-indent/.code={\def\dnd@h@indentE{#1}},%
+  h0-rule/.code={\def\dnd@h@ruleA{#1}},%
+  h1-rule/.code={\def\dnd@h@ruleB{#1}},%
+  h2-rule/.code={\def\dnd@h@ruleC{#1}},%
+  h3-rule/.code={\def\dnd@h@ruleD{#1}},%
+  h4-rule/.code={\def\dnd@h@ruleE{#1}},%
+  rule-thickness/.code={\def\dnd@h@rulethickness{#1}},%
+  rule-color/.code={\def\dnd@h@rulecolor{#1}},%
+  rule-style/.code={\def\dnd@h@rulestyle{#1}},%
+  rule-gap/.code={\def\dnd@h@rulegap{#1}},%
+}
+\newcommand{\dnd@h@activate}[1]{%
+  \ifcase#1
+    \def\dnd@cur@indent{\dnd@h@indentA}\def\dnd@cur@ruleenabled{\dnd@h@ruleA}%
+  \or
+    \def\dnd@cur@indent{\dnd@h@indentB}\def\dnd@cur@ruleenabled{\dnd@h@ruleB}%
+  \or
+    \def\dnd@cur@indent{\dnd@h@indentC}\def\dnd@cur@ruleenabled{\dnd@h@ruleC}%
+  \or
+    \def\dnd@cur@indent{\dnd@h@indentD}\def\dnd@cur@ruleenabled{\dnd@h@ruleD}%
+  \or
+    \def\dnd@cur@indent{\dnd@h@indentE}\def\dnd@cur@ruleenabled{\dnd@h@ruleE}%
+  \fi
+  \def\dnd@cur@rulethickness{\dnd@h@rulethickness}%
+  \def\dnd@cur@rulecolor{\dnd@h@rulecolor}%
+  \def\dnd@cur@rulestyle{\dnd@h@rulestyle}%
+  \def\dnd@cur@rulegap{\dnd@h@rulegap}%
+  \def\dnd@cur@rulewidth{\linewidth}}
+% Vertical rhythm per level (level 0..4), in the template's ex-based scale.
+\newcommand{\dnd@h@before}[1]{%
+  \ifcase#1 3ex\or 2.8ex\or 2.4ex\or 2.1ex\or 1.8ex\fi}
+\newcommand{\dnd@h@after}[1]{%
+  \ifcase#1 3ex\or 2.8ex\or 2.4ex\or 2.1ex\or 1.8ex\fi}
+\newcommand{\dnd@h@keep}[1]{%
+  \ifcase#1 5\or 5\or 2\or 2\or 1\fi}
+\newcommand{\dnd@rule@solid}{%
+  \vbox{\hbox to \dnd@cur@rulewidth{\color{\dnd@cur@rulecolor}%
+    \rule{\dnd@cur@rulewidth}{\dnd@cur@rulethickness}\hfil}}}
+\newcommand{\dnd@rule@dashed}{%
+  \vbox{\hbox to \dnd@cur@rulewidth{\color{\dnd@cur@rulecolor}%
+    \leaders\hbox to 6pt{\rule{4pt}{\dnd@cur@rulethickness}\hfil}\hfil}}}
+\newcommand{\dnd@rule@dotted}{%
+  \vbox{\hbox to \dnd@cur@rulewidth{\color{\dnd@cur@rulecolor}%
+    \leaders\hbox to 2.4pt{\hfil\rule{0.9pt}{\dnd@cur@rulethickness}\hfil}\hfil}}}
+\newcommand{\dnd@rule@none}{}
+% Style names are compared with \ifx against pre-defined token lists:
+% etoolbox's \ifstrequal does not expand its arguments, so it would never match
+% the style stored in \dnd@cur@rulestyle.
+\def\dnd@style@dashed{dashed}
+\def\dnd@style@dotted{dotted}
+\def\dnd@style@none{none}
+\newcommand{\dnd@drawrule}{%
+  \ifx\dnd@cur@rulestyle\dnd@style@dashed
+    \dnd@rule@dashed
+  \else\ifx\dnd@cur@rulestyle\dnd@style@dotted
+    \dnd@rule@dotted
+  \else\ifx\dnd@cur@rulestyle\dnd@style@none
+    \dnd@rule@none
+  \else
+    \dnd@rule@solid
+  \fi\fi\fi}
+\newcommand{\dnd@headingrule}{%
+  \ifnum\dnd@cur@ruleenabled=1\relax
+    \nointerlineskip
+    \vskip\dnd@cur@rulegap
+    \dnd@drawrule
+    \nointerlineskip
+  \fi}
+\let\dnd@headinganchor\relax
+\newcommand{\DNDNextHeadingAnchor}[1]{\def\dnd@headinganchor{\raisebox{2.6em}[0pt][0pt]{#1}\global\let\dnd@headinganchor\relax}}
+\newcommand{\DNDBandAnchor}[1]{\par\vbox to 0pt{\vss\hbox{#1}\kern 9pt}\nointerlineskip}
+\newcommand{\dnd@heading@typeset}[3]{%
+  \vbox{%
+    \hsize=\linewidth
+    \leftskip=\dnd@cur@indent
+    \rightskip=\z@ plus 1fil\relax
+    \parindent=\z@
+    \noindent\dnd@headinganchor
+    \ifcase#1
+      \dndchapterhead\color{dndwine}\fontsize{\dndchapfontsize}{\dndchapbaselineskip}\selectfont\raggedright
+      #2\hspace{0.3em}{\dndenglish #3}%
+    \or
+      \dndchapterhead\color{dndwine}\fontsize{\dndchapfontsize}{\dndchapbaselineskip}\selectfont\raggedright
+      #2\hspace{0.3em}{\dndenglish #3}%
+    \or
+      \dndheading\color{dndwine}\fontsize{\dndhonefontsize}{\dndhonebaselineskip}\selectfont\raggedright
+      #2\hspace{0.3em}{\dndenglish #3}%
+    \or
+      \dndheading\color{dndwine}\fontsize{\dndhtwofontsize}{\dndhtwobaselineskip}\selectfont\raggedright
+      #2\hspace{0.3em}{\dndenglish #3}%
+    \or
+      \dndheading\color{dndwine}\fontsize{\dndhthreefontsize}{\dndhthreebaselineskip}\selectfont\raggedright
+      #2\hspace{0.3em}{\dndenglish #3}%
+    \fi
+    \par
+    \dnd@headingrule}}
+% Native two-column aware need-space: break the current column instead of the
+% whole page when the requested height does not fit (a whole-page break leaves
+% both columns short in LaTeX's \twocolumn mode).
+\newdimen\dnd@columnneed
+\newcommand{\DNDColumnNeedSpace}[1]{%
+  \par
+  \if@twocolumn
+    % Dense-flow priority: let the normal column breaker fill this column.
+  \else
+    \needspace{#1}%
+  \fi}
+% PDF outline bookmarks, same level mapping as the storm-isle theme.
+\newcounter{dndbookmark}
+\providecommand{\pdfbookmark}[3][]{}
+% Only renderer-authored bookmarks enter the PDF outline; TOC entries still print
+% but hyperref's implicit addcontentsline bookmarks are suppressed.
+\let\DND@writebookmark\Hy@writebookmark
+
+\newcommand{\DNDPdfBookmark}[3][0]{\begingroup\let\Hy@writebookmark\DND@writebookmark\pdfbookmark[#1]{#2}{#3}\endgroup}
+\newcommand{\dnd@bookmark}[3]{%
+  \stepcounter{dndbookmark}%
+  \ifcase#1\pdfbookmark[0]{#2 #3}{dnd-heading-\thedndbookmark}%
+  \or\pdfbookmark[0]{#2 #3}{dnd-heading-\thedndbookmark}%
+  \or\pdfbookmark[1]{#2 #3}{dnd-heading-\thedndbookmark}%
+  \or\pdfbookmark[2]{#2 #3}{dnd-heading-\thedndbookmark}%
+  \or\pdfbookmark[3]{#2 #3}{dnd-heading-\thedndbookmark}%
+  \fi}
+\newcommand{\dnd@heading@render}[3]{%
+  \par
+  \addvspace{\dnd@h@before{#1}}%
+  \DNDColumnNeedSpace{\dnd@h@keep{#1}\baselineskip}%
+  \nointerlineskip
+  \dnd@heading@typeset{#1}{#2}{#3}%
+  \nointerlineskip
+  \nobreak\addvspace{\dnd@h@after{#1}}\nobreak}
+\newcommand{\DNDModuleTitle}[2]{%
+  \dnd@h@activate{0}%
+  \dnd@heading@render{0}{#1}{#2}}
+\newcommand{\dnd@heading@dispatch}[3]{%
+  \dnd@heading@render{#1}{#2}{#3}}
+\newcommand{\DNDHeading}[3]{%
+  \dnd@h@activate{#1}%
+  \dnd@heading@dispatch{#1}{#2}{#3}}
+\newcommand{\DNDHeadingStyled}[8]{%
+  \begingroup
+  \dnd@h@activate{#1}%
+  \def\dnd@cur@indent{#4}%
+  \def\dnd@cur@ruleenabled{#5}%
+  \def\dnd@cur@rulethickness{#6pt}%
+  \def\dnd@cur@rulecolor{#7}%
+  \def\dnd@cur@rulestyle{#8}%
+  \dnd@heading@dispatch{#1}{#2}{#3}%
+  \endgroup}
+% Chapters keep the historic public interface: \section* drives the page break,
+% the table of contents and the running marks; its title is the H1 style.
+\titleformat{\section}[block]{\needspace{5\baselineskip}\dndchapterhead\color{dndwine}\fontsize{\dndchapfontsize}{\dndchapbaselineskip}\selectfont\raggedright}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0.3ex}{28pt}
+\newcommand{\DNDChapter}[2]{\DNDChapterWithToc{#1}{#2}{#1}}
+% Print the TOC entry without letting hyperref create a second, page-1 bookmark.
+\newcommand{\DND@gobblefive}[5]{}
+\newcommand{\DNDAddTocEntry}[3]{\begingroup\let\Hy@writebookmark\DND@gobblefive\addcontentsline{#1}{#2}{#3}\endgroup}
+\newcommand{\DNDChapterWithToc}[3]{\clearpage\section*{\DNDTitle{#1}{#2}}\markboth{#1}{}}
+\newcommand{\DNDChapterNoPage}[2]{\section*{\DNDTitle{#1}{#2}}\markboth{#1}{}}
+
+% ---------------------------------------------------------------------------
+% Corner markers. The read-aloud box uses the official 1.5pt red corner dots;
+% sidebar triangles are the official 7pt x 5pt marks that sit on the black
+% rules. Markers are selected per block by the renderer.
+% ---------------------------------------------------------------------------
+\tcbset{
+  dnd-marker-none/.style={overlay={}},
+  dnd-marker-circle-filled/.style={overlay={\foreach \p in {north west,north east,south west,south east}\fill[dndwine] (frame.\p) circle[radius=1.5pt];}},
+  dnd-marker-circle-outline/.style={overlay={\foreach \p in {north west,north east,south west,south east}\draw[dndwine,line width=0.7pt] (frame.\p) circle[radius=1.5pt];}},
+  dnd-marker-square-filled/.style={overlay={%
+    \fill[black] (frame.north west) rectangle ++(4pt,-4pt);%
+    \fill[black] (frame.south west) rectangle ++(4pt,4pt);%
+    \fill[black] (frame.north east) rectangle ++(-4pt,-4pt);%
+    \fill[black] (frame.south east) rectangle ++(-4pt,4pt);}},
+  dnd-marker-square-outline/.style={overlay={%
+    \draw[black,line width=0.7pt] (frame.north west) rectangle ++(4pt,-4pt);%
+    \draw[black,line width=0.7pt] (frame.south west) rectangle ++(4pt,4pt);%
+    \draw[black,line width=0.7pt] (frame.north east) rectangle ++(-4pt,-4pt);%
+    \draw[black,line width=0.7pt] (frame.south east) rectangle ++(-4pt,4pt);}},
+  dnd-marker-triangle-filled/.style={overlay={%
+    \fill[black] (frame.north west) -- ([xshift=7pt]frame.north west) -- ([yshift=-5pt]frame.north west) -- cycle;%
+    \fill[black] (frame.south west) -- ([xshift=7pt]frame.south west) -- ([yshift=5pt]frame.south west) -- cycle;%
+    \fill[black] (frame.north east) -- ([xshift=-7pt]frame.north east) -- ([yshift=-5pt]frame.north east) -- cycle;%
+    \fill[black] (frame.south east) -- ([xshift=-7pt]frame.south east) -- ([yshift=5pt]frame.south east) -- cycle;}},
+  dnd-marker-triangle-outline/.style={overlay={%
+    \draw[black,line width=0.7pt,fill=white] (frame.north west) -- ([xshift=7pt]frame.north west) -- ([yshift=-5pt]frame.north west) -- cycle;%
+    \draw[black,line width=0.7pt,fill=white] (frame.south west) -- ([xshift=7pt]frame.south west) -- ([yshift=5pt]frame.south west) -- cycle;%
+    \draw[black,line width=0.7pt,fill=white] (frame.north east) -- ([xshift=-7pt]frame.north east) -- ([yshift=-5pt]frame.north east) -- cycle;%
+    \draw[black,line width=0.7pt,fill=white] (frame.south east) -- ([xshift=-7pt]frame.south east) -- ([yshift=5pt]frame.south east) -- cycle;}}
+}
+
+% ---------------------------------------------------------------------------
+% Callout boxes (rpgtex read-aloud, sidebar and comment geometry).
+% ---------------------------------------------------------------------------
+\newtcolorbox{dndreadbox}[1][]{enhanced,breakable,frame hidden,boxrule=0pt,
+  boxsep=8pt,left=0pt,right=0pt,top=0pt,bottom=0pt,sharp corners,
+  before skip=0pt,after skip=0pt,
+  borderline west={1pt}{-0.5pt}{dndwine},borderline east={1pt}{-0.5pt}{dndwine},
+  colback=dndbluebg,fontupper=\dndboxbody\linespread{1.1}\selectfont,#1}
+\newtcolorbox{dndnotebox}[1][]{enhanced jigsaw,breakable,frame hidden,boxrule=0pt,
+  boxsep=3pt,left=6pt,right=6pt,top=0pt,bottom=2pt,toptitle=2pt,sharp corners,parbox=false,
+  before skip=0pt,after skip=0pt,
+  colback=dndgreenbg,colbacktitle=dndgreenbg,coltitle=black,colframe=black,
+  fonttitle={\dndsanscaps\bfseries\dndsanscjk},fontupper={\dndboxbody},
+  code={\linespread{.9}},
+  borderline north={1pt}{-0.5pt}{black},borderline south={1pt}{-0.5pt}{black},
+  fuzzy shadow={0mm}{-3.5pt}{-0.5pt}{0.4mm}{black!60!white},#1}
+\newtcolorbox{dndimportantbox}[1][]{enhanced,breakable,frame hidden,boxrule=0pt,
+  boxsep=3pt,left=6pt,right=6pt,top=0pt,bottom=2pt,toptitle=2pt,sharp corners,parbox=false,
+  before skip=0pt,after skip=0pt,
+  colback=dndphbtan,colbacktitle=dndphbtan,coltitle=black,
+  fonttitle={\dndsanscaps\bfseries\dndsanscjk},fontupper={\dndboxbody},
+  code={\linespread{.9}},#1}
+\newtcolorbox{dndwarningbox}[1][]{enhanced,breakable,frame hidden,boxrule=0pt,
+  boxsep=3pt,left=6pt,right=6pt,top=0pt,bottom=2pt,toptitle=2pt,sharp corners,parbox=false,
+  before skip=0pt,after skip=0pt,
+  colback=dndcoral,colbacktitle=dndcoral,coltitle=black,
+  fonttitle={\dndsanscaps\bfseries\dndsanscjk},fontupper={\dndboxbody},
+  code={\linespread{.9}},#1}
+\newtcolorbox{dndstorybox}[1][]{enhanced,breakable,frame hidden,boxrule=0pt,
+  boxsep=3pt,left=6pt,right=6pt,top=0pt,bottom=2pt,toptitle=2pt,sharp corners,parbox=false,
+  before skip=0pt,after skip=0pt,
+  colback=dndgreenbg,colbacktitle=dndgreenbg,coltitle=black,
+  fonttitle={\dndsanscaps\bfseries\dndsanscjk},fontupper={\dndboxbody},
+  code={\linespread{.9}},#1}
+% The template's read-aloud box has no title band; keep the editor title inline
+% there. Sidebar and comment boxes use the book's title band; comments ignore
+% the renderer's marker argument because the book's comment boxes are unmarked.
+\newcommand{\DNDCallout}[4]{%
+  \ifstrequal{#1}{dndreadbox}
+    {\begin{#1}[#4]{\ifstrempty{#2}{}{{\dndboxtitle\color{dndink}#2}\par\smallskip}}{\dndboxbody\color{dndcalloutink}#3}\end{#1}}
+    {\ifstrequal{#1}{dndnotebox}
+      {\ifstrempty{#2}
+        {\begin{#1}[#4]#3\end{#1}}
+        {\begin{#1}[#4,title={#2}]#3\end{#1}}}
+      {\ifstrempty{#2}
+        {\begin{#1}[#3]\end{#1}}
+        {\begin{#1}[title={#2}]#3\end{#1}}}}}
+
+% ---------------------------------------------------------------------------
+% Placement helpers: identical flow semantics to the reference theme so the
+% renderer's bottom/keep-together rules stay valid for both themes.
+% ---------------------------------------------------------------------------
+\newcommand{\DNDBottomColumnStart}{\par\vspace*{\fill}}
+\newcommand{\DNDBottomColumnEnd}{\par\columnbreak}
+\newcommand{\DNDBottomPageStart}{\par\vspace*{\fill}}
+\newcommand{\DNDBottomPageEnd}{\par}
+\newsavebox{\dndcomponentbox}
+\newcommand{\DNDBottomPageBlock}[1]{%
+  \par\begingroup
+  \sbox{\dndcomponentbox}{\begin{minipage}{\linewidth}%
+    \tcbset{breakable/.style={breakable@false}}%
+    #1%
+  \end{minipage}}%
+  \ifdim\dimexpr\ht\dndcomponentbox+\dp\dndcomponentbox\relax>\dimexpr\textheight-2\baselineskip\relax
+    #1%
+  \else
+    \dimen@=\dimexpr\pagegoal-\pagetotal\relax
+    \ifdim\dimen@<\dimexpr\ht\dndcomponentbox+\dp\dndcomponentbox+2\baselineskip\relax
+      \clearpage
+    \fi
+    \vspace*{\fill}%
+    \noindent\usebox{\dndcomponentbox}\par
+  \fi
+  \endgroup
+}
+\newcommand{\DNDBottomFullPageBlock}[1]{%
+  \clearpage
+  \vspace*{\fill}%
+  #1\par
+  \clearpage
+}
+% Vertical skips from the template's box definitions belong outside the measured
+% minipage: TeX drops leading/trailing glue inside the measurement box, which made
+% the compiled components touch the surrounding body text.
+\newcommand{\DNDKeepSpacingBefore}[1]{%
+  \ifstrequal{#1}{stat}{\addvspace{0pt}}{%
+    \ifstrequal{#1}{image}{}{\addvspace{13pt plus 4pt minus 4pt}}}}
+\newcommand{\DNDKeepSpacingAfter}[1]{%
+  \ifstrequal{#1}{stat}{\addvspace{0pt}}{%
+    \ifstrequal{#1}{dndnotebox}{\addvspace{14pt plus 4pt minus 4pt}}{%
+      \ifstrequal{#1}{image}{}{\addvspace{13pt plus 4pt minus 4pt}}}}}
+\newcommand{\DNDKeepIfFits}[2]{%
+  \par\begingroup
+  \sbox{\dndcomponentbox}{\begin{minipage}{\linewidth}%
+    \tcbset{breakable/.style={breakable@false}}%
+    #2%
+  \end{minipage}}%
+  \ifdim\dimexpr\ht\dndcomponentbox+\dp\dndcomponentbox\relax>\dimexpr\textheight-2\baselineskip\relax
+    #2%
+  \else
+    \ifdim\dimexpr\ht\dndcomponentbox+\dp\dndcomponentbox\relax>\@colroom
+      \null\clearpage
+    \fi
+    \needspace{\dimexpr\ht\dndcomponentbox+\dp\dndcomponentbox\relax}%
+    \DNDKeepSpacingBefore{#1}%
+    \penalty0\noindent\usebox{\dndcomponentbox}\par
+    \DNDKeepSpacingAfter{#1}%
+  \fi
+  \endgroup
+}
+\newcommand{\DNDStatColumnOrFloat}[1]{%
+  \par\addvspace{12pt}%
+  \begingroup
+  \tcbset{breakable/.style={breakable@false}}%
+  \sbox{\dndcomponentbox}{\begin{minipage}{\linewidth}#1\end{minipage}}%
+  \ifdim\dimexpr\ht\dndcomponentbox+\dp\dndcomponentbox\relax>\dimexpr\textheight-2\baselineskip\relax
+    \endgroup
+    % Taller than a page: single-column stats cannot fit any column; keep one box
+    % on a page-top float rather than truncating it.
+    \begin{figure*}[t]%
+      \centering
+      \begingroup
+      \tcbset{breakable/.style={breakable@false}}%
+      \begin{minipage}{\textwidth}\raggedright #1\end{minipage}\par
+      \endgroup
+    \end{figure*}%
+  \else
+    % M11-2: keep the stat at column width (single-column layout). If it is taller
+    % than the current column room, start a fresh page and keep the whole block in
+    % one column instead of widening it to a full-width strip.
+    \ifdim\dimexpr\ht\dndcomponentbox+\dp\dndcomponentbox\relax>\dimexpr\@colroom\relax
+      \null\clearpage
+    \else
+      \ifdim\dimexpr\ht\dndcomponentbox+\dp\dndcomponentbox\relax>\dimexpr\pagegoal-\pagetotal\relax
+        \par\vfill\penalty-10000\relax
+      \fi
+    \fi
+    \nointerlineskip\noindent\usebox{\dndcomponentbox}\par
+    \endgroup
+    \addvspace{12pt}%
+  \fi}
+\newcommand{\DNDAbilityRow}[6]{\par\medskip\noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\mbox{#1} & \mbox{#2} & \mbox{#3}\\[-1pt]\mbox{#4} & \mbox{#5} & \mbox{#6}\end{tabularx}\par\medskip\DNDStatRule}
+% Table rules (rpgtex DndTable): no rules, 9pt before/after, sans body,
+% sans-caps header, even-row tablecolor stripes. X columns are redefined to `m`
+% so row height follows the content and cells are vertically centred instead of
+% the tabularx default top alignment; this is the same reusable rule as the
+% reference theme.
+\newcommand{\DNDTableSetup}{\dndsans\small\renewcommand{\arraystretch}{1}\renewcommand{\tabularxcolumn}[1]{m{##1}}\setlength{\tabcolsep}{4pt}\setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}}
+% rpgtex draws an optional table title above the table with `\sffamily
+% \bfseries\scshape\large` and 5pt plus/minus 2pt spacing (dndtable.sty,
+% dndfonts.sty); mirror that layout for the renderer's optional caption hook.
+\newcommand{\DNDTableCaption}[1]{\par\addvspace{9pt plus 3pt minus 3pt}\noindent{\dndsanscaps\bfseries\large\color{dndwine}#1}\par\addvspace{2pt plus 1pt minus 1pt}}
+\newcommand{\DNDTableHeaderStart}{}
+\newcommand{\DNDTableHeaderCell}[1]{{\dndsanscaps\bfseries #1}}
+\newcommand{\DNDTableHeaderEnd}{}
+\newcommand{\DNDTableTail}{}
+\newcommand{\DNDTableRowShade}[1]{\ifodd#1\relax\else\rowcolor{dndsand}\fi}
+\newcommand{\DNDLongTableSetup}{\par\vspace{9pt plus 3pt minus 3pt}\dndsans\small\renewcommand{\arraystretch}{1}\setlength{\tabcolsep}{4pt}}
+\newcommand{\DNDLongTableHeaderStart}{}
+\newcommand{\DNDLongTableHeaderCell}[1]{{\dndsanscaps\bfseries #1}}
+\newcommand{\DNDLongTableFirstHeadEnd}{\endfirsthead}
+\newcommand{\DNDLongTableHeaderEnd}{\endhead}
+\newcommand{\DNDLongTableTail}{}
+\newcommand{\DNDLongTableEnd}{\par\vspace{9pt plus 3pt minus 3pt}}
+\newdimen\dndtablemaxrowheight
+\newcommand{\DNDTableContinuationCell}[1]{{\scriptsize #1（续）}}
+
+% Semantic divider: same flow/opacity implementation as the reference theme.
+\newcommand{\DNDDivider}[3]{%
+  \par\noindent\begingroup
+  \pgfmathsetlengthmacro{\dnddividerwidth}{\linewidth}%
+  \def\dnddividercolor{#1}%
+  \ifstrequal{#3}{solid}{%
+    \textcolor{\dnddividercolor}{\rule{\linewidth}{#2}}%
+  }{%
+    \begin{tikzpicture}[x=1pt,y=1pt,baseline=0pt]%
+      \pgfmathsetmacro{\dndseglen}{\dnddividerwidth/40}%
+      \ifstrequal{#3}{fade-right}{%
+        \foreach \dndi in {0,...,39}{\pgfmathsetmacro{\dndopacity}{0.06+0.94*(\dndi+1)/40}\fill[\dnddividercolor,opacity=\dndopacity] (\dndi*\dndseglen,0) rectangle ++(\dndseglen+0.08,#2);}%
+      }{%
+        \ifstrequal{#3}{fade-left}{%
+          \foreach \dndi in {0,...,39}{\pgfmathsetmacro{\dndopacity}{0.06+0.94*(40-\dndi)/40}\fill[\dnddividercolor,opacity=\dndopacity] (\dndi*\dndseglen,0) rectangle ++(\dndseglen+0.08,#2);}%
+        }{%
+          \ifstrequal{#3}{fade-both}{%
+            \foreach \dndi in {0,...,39}{\pgfmathsetmacro{\dndopacity}{0.06+0.94*min(1,4*min(\dndi/39,1-\dndi/39))}\fill[\dnddividercolor,opacity=\dndopacity] (\dndi*\dndseglen,0) rectangle ++(\dndseglen+0.08,#2);}%
+          }{%
+            \textcolor{\dnddividercolor}{\rule{\linewidth}{#2}}%
+          }%
+        }%
+      }%
+    \end{tikzpicture}%
+  }%
+  \endgroup\par
+}
+
+% Official stat block: tan background, orange ribbons, red section rule.
+\newcommand{\DNDStatRule}{\par\vspace{-2pt}\noindent
+  \begin{tikzpicture}[baseline=0pt]
+    \draw[dndblue,fill=dndblue] (0,0) -- (0,0.1) -- (\linewidth,0.05);
+  \end{tikzpicture}\par\vspace{2pt}}
+\newcommand{\DNDStatBegin}[2]{%
+  \begin{tcolorbox}[enhanced,breakable,frame hidden,boxrule=0pt,
+    before skip=0pt,after skip=0pt,
+    % Same continuation rule as the reference theme: a stat block split across a
+    % column or page boundary keeps normal top padding on the continuation
+    % instead of restarting flush against the column edge. `enlarge top at
+    % break by` grows the continuation box, which leaves the title-to-body
+    % spacing unchanged (tcolorbox `pad after break` would insert the space
+    % between the title band and the body).
+    enlarge top at break by=9pt,
+    boxsep=2pt,toptitle=8pt,top=0pt,left=2pt,right=2pt,bottom=7pt,sharp corners,
+    borderline north={3pt}{0pt}{dndwine},
+    borderline north={2pt}{0.5pt}{dndstatribbon},
+    borderline south={3pt}{0pt}{dndwine},
+    borderline south={2pt}{0.5pt}{dndstatribbon},
+    colback=dndstatbg,colbacktitle=dndstatbg,fonttitle=\dndstattitle\color{dndwine}\fontsize{\dndstattitlesize}{\dndstattitlebaselineskip}\selectfont,coltitle=dndwine,
+    fontupper=\dndboxbody,
+    title={{\leftskip=0pt \rightskip=0pt plus 1fil\relax #1\hspace{0.3em}{\dndenglish #2}}},
+    title after break={{\leftskip=0pt \rightskip=0pt plus 1fil\relax #1\hspace{0.3em}{\dndenglish #2}\hspace{0.3em}{\small\mdseries（续）}}}]%
+  \begingroup\color{dndcalloutink}}
+\newcommand{\DNDStatActionsBegin}{\endgroup\par\medskip\DNDStatRule\begingroup\color{dndwine}\dndboxbody}
+
+% Full-width stat layout for native two-column strips: the tcolorbox title and
+% creature type span the strip, then the body splits into a left column
+% (fields/abilities) and a right column (actions). One box, one strip page slot.
+
+% Column image without a float page: measure the image box and start a fresh page
+% only when the current column cannot hold it; following body text continues after it.
+\newcommand{\DNDColumnImage}[1]{%
+  \par\addvspace{12pt}%
+  \begingroup
+  \sbox{\dndcomponentbox}{\begin{minipage}{\linewidth}#1\end{minipage}}%
+  \ifdim\dimexpr\ht\dndcomponentbox+\dp\dndcomponentbox\relax>\dimexpr\@colroom\relax
+    % Taller than a whole column: start a fresh page for it.
+    \null\clearpage
+  \else
+    \ifdim\dimexpr\ht\dndcomponentbox+\dp\dndcomponentbox\relax>\dimexpr\pagegoal-\pagetotal\relax
+      % Dense flow: move to the next column with a column break instead of ending
+      % the page and leaving a large bottom gap.
+      \par\vfill\penalty-10000\relax
+    \fi
+  \fi
+  \nointerlineskip\noindent\usebox{\dndcomponentbox}\par
+  \endgroup
+  \addvspace{12pt}}
+\newcommand{\DNDStatSplitColumns}[2]{%
+  \begingroup
+  % Reference split stat: compact stat body leading so a text-heavy stat like
+  % Runara's occupies about half a page inside a full-width strip.
+  \renewcommand{\dndboxbody}{\linespread{1}\fontsize{7.6pt}{10.0pt}\selectfont}%
+  \fontsize{7.6pt}{10.0pt}\selectfont
+  \par\noindent
+  \begin{minipage}[t]{0.47\linewidth}\raggedright #1\end{minipage}%
+  \hfill
+  \begin{minipage}[t]{0.49\linewidth}\raggedright #2\end{minipage}\par
+  \endgroup}
+% A split stat has unbreakable minipages. Measure that exact box before using a
+% strip or float; oversized content must enter normal breakable page flow.
+\newcommand{\DNDStatWideMeasured}[3]{%
+  \begingroup
+  \sbox{\dndcomponentbox}{\begin{minipage}{\textwidth}%
+    \tcbset{breakable/.style={breakable@false}}#1\end{minipage}}%
+  \ifdim\dimexpr\ht\dndcomponentbox+\dp\dndcomponentbox\relax>\dimexpr\textheight-2\baselineskip\relax
+    \typeout{DND-STAT-WIDE long}%
+    \endgroup #3%
+  \else
+    \typeout{DND-STAT-WIDE short}%
+    \endgroup #2%
+  \fi}
+\newcommand{\DNDStatEnd}{\endgroup\end{tcolorbox}}
+\newcommand{\DNDCreatureType}[1]{\textit{#1}\par\smallskip\DNDStatRule}
+\newcommand{\DNDStatField}[2]{{\color{dndwine}\textbf{#1} #2}\par}
+\newcommand{\DNDStatSection}[1]{\par\addvspace{6pt plus 2pt minus 2pt}\noindent{\dndsanscaps\bfseries\large\color{dndwine}#1}\par\vspace{2pt}{\color{dndwine}\hrule height 0.6pt}\vspace{5pt}}
+\newcommand{\DNDStatAction}[2]{\par\smallskip\noindent{\dndsans\small\textsl{\textbf{#1.}} #2}\par}

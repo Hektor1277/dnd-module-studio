@@ -1,0 +1,10 @@
+{
+  "id": "official-5e",
+  "name": "Official 5e Book",
+  "version": 1,
+  "page": { "size": "A4", "leftMargin": "54pt", "rightMargin": "54pt", "topMargin": "54pt", "bottomMargin": "54pt", "columns": 2, "columnWidth": "233pt", "columnGap": "21pt" },
+  "typography": { "bodyFont": "Bookman Old Style", "bodySize": "8.5pt", "bodyLeading": "18pt", "bodyIndent": "21pt", "headingFont": "SimSun", "englishHeadingFont": "Bookman Old Style", "secondaryEnglishHeadingFont": "Bookman Old Style", "chapterTitleSize": "20.05pt", "level1Size": "16pt", "level2Size": "12pt", "smallHeadingSize": "9.35pt" },
+  "colors": { "bodyInk": "#000000", "calloutInk": "#1A1A1A", "wine": "#58180D", "blue": "#9C2B1B", "blueBackground": "#F7F2E5", "greenBackground": "#E0E5C1", "sand": "#E0E5C1", "statBackground": "#FDF1DC", "gold": "#C9AD6A", "page": "#F0E6D2" },
+  "calloutMarkers": { "readAloud": "circle-filled", "dmNote": "triangle-filled", "important": "none", "warning": "none", "story": "none", "allowed": ["none", "circle-filled", "circle-outline", "square-filled", "square-outline", "triangle-filled", "triangle-outline"] },
+  "assets": "community-official-rules-sampled"
+}

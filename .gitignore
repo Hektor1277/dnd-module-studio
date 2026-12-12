@@ -1,0 +1,17 @@
+node_modules/
+dist/
+build/
+output/
+outputs/
+work/
+.playwright-cli/
+examples/stormwreck-replica/private/
+$OutputPath/
+.vite/
+*.log
+src-tauri/target/
+src-tauri/gen/
+*.pdf
+*.tsbuildinfo
+vite.config.js
+vite.config.d.ts

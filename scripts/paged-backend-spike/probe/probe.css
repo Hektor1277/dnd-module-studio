@@ -1,0 +1,61 @@
+/* 特性探针专用样式：只测 CSS Paged Media 的“page furniture”能力。 */
+
+@font-face {
+	font-family : "SpikeSC";
+	font-weight : 400;
+	src         : url("../fixture/fonts/NotoSansSC-Regular.ttf") format("truetype");
+}
+
+@page {
+	size   : A4;
+	margin : 24mm 20mm;
+
+	/* 四角标记 + 运行页眉 + 页码：用来逐项探测后端支持度。 */
+	@top-left     { content : "TL"; font-size : 8pt; color : #444; }
+	@top-center   { content : "TC"; font-size : 8pt; color : #444; }
+	@top-right    { content : string(section); font-size : 8pt; color : #444; }
+	@bottom-left  { content : "BL"; font-size : 8pt; color : #444; }
+	@bottom-center{ content : "P" counter(page) "/" counter(pages); font-size : 8pt; color : #444; }
+	@bottom-right { content : "BR"; font-size : 8pt; color : #444; }
+
+	@footnote { border-top : 0.5pt solid #999; padding-top : 1.5mm; }
+}
+
+/* :first 页覆盖：探测 @page :first 是否被支持 */
+@page :first {
+	@top-center { content : "TC-FIRST"; font-size : 8pt; color : #444; }
+}
+
+html {
+	font-family : "SpikeSC", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+	font-size   : 11pt;
+	line-height : 1.7;
+	color       : #222;
+}
+body { margin : 0; }
+h1 {
+	margin     : 0 0 6mm;
+	font-size  : 16pt;
+	string-set : section content();
+}
+h2 {
+	margin     : 0 0 6mm;
+	font-size  : 14pt;
+	string-set : section content();
+}
+.note { margin : 0 0 4mm; }
+.pb { break-before : page; }
+
+/* 中文注脚：CSS GCPM float: footnote */
+.fn {
+	float      : footnote;
+	font-size  : 8.5pt;
+	line-height : 1.4;
+}
+::footnote-call {
+	content        : counter(footnote);
+	vertical-align : super;
+	font-size      : 68%;
+	line-height    : 0;
+}
+::footnote-marker { content : counter(footnote) ". "; }

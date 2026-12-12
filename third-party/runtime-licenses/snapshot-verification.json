@@ -1,0 +1,11 @@
+{
+  "originalISO": "texlive2025-20250308.iso",
+  "sha512": "1fd9a2234d086f50c832ab3ac8b83477bbc39b1138a3c4a2351244c1fd4b8bea6d1ac81d4a5b0cba95f2e82c00f0d9df5b33189eb222e4bae5dae1523ef0da0e",
+  "runtimeSha256": "e0b36c9d6212c6bef16236bd7410c23197df349d484aea712ab1aa505ea18bf3",
+  "packageRevisions": 252,
+  "upstreamFilesVerified": 26767,
+  "unmatchedUpstreamFiles": [
+    "texmf-dist/web2c/fmtutil.cnf"
+  ],
+  "upstreamMaterialArchives": 585
+}

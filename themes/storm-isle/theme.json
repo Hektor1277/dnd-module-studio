@@ -1,0 +1,10 @@
+{
+  "id": "storm-isle",
+  "name": "Storm Isle Original",
+  "version": 1,
+  "page": { "size": "A4", "leftMargin": "54pt", "rightMargin": "54pt", "topMargin": "54pt", "bottomMargin": "54pt", "columns": 2, "columnWidth": "233pt", "columnGap": "21pt" },
+  "typography": { "bodyFont": "DengXian", "bodySize": "8.5pt", "bodyLeading": "18pt", "bodyIndent": "21pt", "headingFont": "SimHei", "englishHeadingFont": "Candara Light", "secondaryEnglishHeadingFont": "Times New Roman Bold", "chapterTitleSize": "20.05pt", "level1Size": "16pt", "level2Size": "12pt", "smallHeadingSize": "9.35pt" },
+  "colors": { "bodyInk": "#000000", "calloutInk": "#404040", "wine": "#80122F", "blue": "#1E4D78", "blueBackground": "#D0E2FA", "greenBackground": "#BEDDD2", "sand": "#EFCFB6", "statBackground": "#FCF5CB", "gold": "#B79C61" },
+  "calloutMarkers": { "readAloud": "circle-filled", "dmNote": "triangle-filled", "important": "none", "warning": "square-outline", "story": "circle-outline", "allowed": ["none", "circle-filled", "circle-outline", "square-filled", "square-outline", "triangle-filled", "triangle-outline"] },
+  "assets": "original-project-authored"
+}

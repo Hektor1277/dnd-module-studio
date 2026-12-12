@@ -1,0 +1,8 @@
+{
+  "id": "chapter-1",
+  "title": "第一章：灯塔下的潮声",
+  "blocks": [
+    { "id": "heading-1", "type": "heading", "level": 1, "text": "灯塔下的潮声" },
+    { "id": "paragraph-1", "type": "paragraph", "text": "冒险从一座被海雾包围的灯塔开始。" }
+  ]
+}

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Font embedding probe —— OTF(CFF) vs TTF 在 PDF 中的嵌入形式</title>
+<style>
+/* 同一套字形，两种容器：CFF/OTF vs TrueType。
+ * 期望结论：Chromium 只能把 TrueType webfont 子集嵌入为 CID TrueType；
+ * CFF/OTF 会被降级成 Type 3 字形程序。WeasyPrint 两者都能子集嵌入。 */
+@font-face { font-family : "OTFSC"; src : url("../fixture/fonts/NotoSansSC-Regular.otf") format("opentype"); }
+@font-face { font-family : "TTFSC"; src : url("../fixture/fonts/NotoSansSC-Regular.ttf") format("truetype"); }
+@page { size : A4; margin : 20mm; }
+html { font-size : 14pt; line-height : 2.2; }
+p { margin : 0 0 6mm; }
+</style>
+</head>
+<body>
+<p style="font-family:OTFSC">OTF/CFF 中文字形嵌入测试 ABC 123</p>
+<p style="font-family:TTFSC">TTF 中文字形嵌入测试 ABC 123</p>
+</body>
+</html>
